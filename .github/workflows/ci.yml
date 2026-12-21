@@ -10,7 +10,7 @@ concurrency:
 jobs:
   test:
     name: 전체 테스트
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
