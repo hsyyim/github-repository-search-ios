@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: 전체 테스트
+    runs-on: macos-26
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode 26.6 선택
+        run: sudo xcode-select -s /Applications/Xcode_26.6.app
+
+      # 러너에 iOS 17 런타임이 없어 iOS 26.5에서 실행한다(D-28).
+      - name: 빌드와 전체 테스트
+        run: |
+          xcodebuild test \
+            -project RepoSearch.xcodeproj \
+            -scheme RepoSearch \
+            -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' \
+            CODE_SIGNING_ALLOWED=NO
