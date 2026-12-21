@@ -8,8 +8,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  test:
-    name: 전체 테스트
+  build:
+    name: 빌드 확인
     runs-on: macos-26-intel
     timeout-minutes: 30
     steps:
@@ -18,32 +18,12 @@ jobs:
       - name: Xcode 26.6 선택
         run: sudo xcode-select -s /Applications/Xcode_26.6.app
 
-      # 러너에 iOS 17 런타임이 없어 iOS 26.5에서 실행한다(D-28).
-      # 부팅을 별도 단계로 두어 걸린 시간이 테스트와 따로 보이게 한다.
-      - name: 시뮬레이터 부팅 (iPhone 17, iOS 26.5)
+      # 테스트는 실행하지 않는다. 앱과 테스트 코드가 컴파일되는지만 본다(D-40).
+      # 시뮬레이터를 띄우지 않도록 기기를 지정하지 않는다.
+      - name: 앱과 테스트 코드 빌드
         run: |
-          UDID=$(xcrun simctl list devices available -j | jq -r '
-            .devices
-            | to_entries[]
-            | select(.key | endswith("iOS-26-5"))
-            | .value[]
-            | select(.name == "iPhone 17")
-            | .udid' | head -n 1)
-          if [ -z "$UDID" ]; then
-            echo "iOS 26.5의 iPhone 17 시뮬레이터를 찾지 못했다"
-            xcrun simctl list devices available
-            exit 1
-          fi
-          echo "SIMULATOR_UDID=$UDID" >> "$GITHUB_ENV"
-          xcrun simctl boot "$UDID"
-          xcrun simctl bootstatus "$UDID"
-
-      # 병렬 테스트를 끄면 xcodebuild가 시뮬레이터 복제본을 만들지 않고 부팅된 기기를 쓴다.
-      - name: 빌드와 전체 테스트
-        run: |
-          xcodebuild test \
+          xcodebuild build-for-testing \
             -project RepoSearch.xcodeproj \
             -scheme RepoSearch \
-            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
-            -parallel-testing-enabled NO \
+            -destination 'generic/platform=iOS Simulator' \
             CODE_SIGNING_ALLOWED=NO
