@@ -1,4 +1,51 @@
 {
+  "permissions": {
+    "allow": [
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git branch *)",
+      "Bash(git fetch *)",
+      "Bash(git add *)",
+      "Bash(git switch *)",
+      "Bash(gh issue list *)",
+      "Bash(gh issue view *)",
+      "Bash(gh pr list *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr diff *)",
+      "Bash(gh pr checks *)",
+      "Bash(gh run list *)",
+      "Bash(gh run view *)",
+      "Bash(gh project list *)",
+      "Bash(gh project view *)",
+      "Bash(gh project item-list *)",
+      "Bash(gh label list *)",
+      "Bash(gh auth status *)",
+      "Bash(xcodebuild *)",
+      "Bash(xcrun simctl list *)"
+    ],
+    "ask": [
+      "Bash(git commit *)",
+      "Bash(git push *)",
+      "Bash(git -C *)",
+      "Bash(git branch -d *)",
+      "Bash(git branch -D *)",
+      "Bash(git rm *)",
+      "Bash(git clean *)",
+      "Bash(git reset --hard *)",
+      "Bash(rm *)",
+      "Bash(gh issue create *)",
+      "Bash(gh issue delete *)",
+      "Bash(gh pr create *)",
+      "Bash(gh pr merge *)",
+      "Bash(gh repo delete *)",
+      "Bash(gh project delete *)",
+      "Bash(gh project item-delete *)",
+      "Bash(gh label delete *)",
+      "Bash(gh api *)"
+    ]
+  },
   "hooks": {
     "UserPromptSubmit": [
       {

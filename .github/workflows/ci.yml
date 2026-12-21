@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: 빌드 확인
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Xcode 26.6 선택
+        run: sudo xcode-select -s /Applications/Xcode_26.6.app
+
+      # 테스트는 실행하지 않는다. 앱과 테스트 코드가 컴파일되는지만 본다(D-40).
+      # 시뮬레이터를 띄우지 않도록 기기를 지정하지 않는다.
+      - name: 앱과 테스트 코드 빌드
+        run: |
+          xcodebuild build-for-testing \
+            -project RepoSearch.xcodeproj \
+            -scheme RepoSearch \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO
