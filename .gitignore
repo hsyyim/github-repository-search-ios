@@ -1,0 +1,6 @@
+예시*.png
+.claude/prompt-log/
+.claude/settings.local.json
+.DS_Store
+xcuserdata/
+DerivedData/
