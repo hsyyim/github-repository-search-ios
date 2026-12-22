@@ -9,9 +9,14 @@ import SwiftUI
 
 @main
 struct RepoSearchApp: App {
+    /// 의존성은 여기서 한 번 조립한다.
+    @State private var searchViewModel = SearchViewModel(
+        store: UserDefaultsRecentSearchStore(defaults: .standard)
+    )
+
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            SearchView(viewModel: searchViewModel)
         }
     }
 }
