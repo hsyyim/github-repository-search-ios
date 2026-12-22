@@ -187,10 +187,10 @@
 				};
 			};
 			buildConfigurationList = BF1F551E30D978F7006241BB /* Build configuration list for PBXProject "RepoSearch" */;
-			developmentRegion = en;
+			developmentRegion = ko;
 			hasScannedForEncodings = 0;
 			knownRegions = (
-				en,
+				ko,
 				Base,
 			);
 			mainGroup = BF1F551A30D978F7006241BB;
