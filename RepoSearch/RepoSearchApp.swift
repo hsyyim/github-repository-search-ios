@@ -11,7 +11,8 @@ import SwiftUI
 struct RepoSearchApp: App {
     /// 의존성은 여기서 한 번 조립한다.
     @State private var searchViewModel = SearchViewModel(
-        store: UserDefaultsRecentSearchStore(defaults: .standard)
+        store: UserDefaultsRecentSearchStore(defaults: .standard),
+        searchService: GitHubRepositorySearchService(session: .shared)
     )
 
     var body: some Scene {

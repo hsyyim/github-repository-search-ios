@@ -2,37 +2,42 @@
 
 세션 종료 때마다 덮어쓴다. 지난 내용은 docs/ai/ 세션 기록에 있다.
 
-갱신: 2026-12-22 (세션 05)
+갱신: 2026-12-23 (세션 06)
 
 ## 지금 상태
-- 이슈 #1, #2, #3은 끝났다(PR #12, #13, #14 머지).
-- 이슈 #4(검색 API)는 브랜치 `4-search-api`에 구현했고 PR을 만들었다. 머지는 사용자가 정한다. PR 번호는 `gh pr list`로 확인한다.
-- #4로 들어간 것:
-  - Domain: `Repository`, `RepositorySearchPage`, `RepositorySearchService`(`search(_:page:)`), `RepositorySearchError`.
-  - Data: `GitHubRepositorySearchService`(`URLSession`과 현재 시각을 주입받는다). DTO는 같은 파일 안에 있다.
-  - 테스트: `StubURLProtocol`과 Service 통합 테스트 15건.
-  - 아직 앱에 연결하지 않았다. `RepoSearchApp`의 조립과 화면 연결은 #5에서 한다.
-- 전체 테스트 68건이 iOS 26.5(iPhone 17)와 iOS 17.5(iPhone 15)에서 통과했다.
-- 브랜치 `3-search-screen`은 로컬과 원격에 남아 있다.
+- 이슈 #1 ~ #4는 끝났다(PR #12 ~ #15 머지). 이슈 #5는 브랜치 `5-search-results`에 구현과 기록이 커밋되어 있다. PR과 머지 여부는 `gh pr list`로 확인한다.
+- #5로 들어간 것:
+  - Presentation: `SearchResultsViewModel`(상태 `idle`, `loading`, `loaded`, `empty`, `failed`), `SearchResultsView`, `SearchErrorMessage`.
+  - `SearchViewModel`이 `results`를 자식으로 든다. 제출과 최근 검색어 선택이 `results.search`를 부르고, 결과 상태에서 벗어나면 `results.cancel`을 부른다(D-57).
+  - `RepoSearchApp`에서 `GitHubRepositorySearchService(session: .shared)`를 조립한다.
+  - 테스트: `ControlledSearchService`(응답 시점을 테스트가 정하는 actor. `immediate`를 주면 바로 답한다), 결과 ViewModel 테스트, 에러 문구 테스트.
+- 전체 테스트 92건이 iOS 26.5(iPhone 17)와 iOS 17.5(iPhone 15)에서 통과했다.
+- 결과 행의 썸네일은 회색 원형 자리만 있다(#6). 행은 눌러도 아무 일도 없다(#7).
+- 브랜치 `3-search-screen`, `4-search-api`는 로컬과 원격에 남아 있다.
 - 기한은 2026-12-26 10:30이다(D-24).
 
 ## 다음에 할 일
-1. 이슈 #4의 PR이 머지되지 않았으면 사용자에게 머지 여부를 묻는다.
-2. 이슈 #5(검색 결과 화면)의 접근 방식 제안. 시작할 때 사용자에게 원문 대조를 요청한다. `SearchView`의 `.results` 자리에 결과 목록을 넣는다. `SearchViewModel.phase`가 `.results(SearchKeyword)`로 바뀌는 시점이 검색 실행 지점이다.
+1. PR #5가 머지되지 않았으면 머지부터 확인한다.
+2. 이슈 #6(썸네일 로더)의 접근 방식 제안. `SearchResultsView`의 원형 자리(40pt)에 넣는다. 이어서 #7(저장소 WebView).
 
 ## 사용자 답을 기다리는 것
-- 이슈 #4 PR의 머지.
+- 결과 화면 요구사항 요약의 원문 대조와 예시 이미지 대조. 세션 06 시작 때 요청했지만 답을 받지 못했다. 전체 수의 위치와 문구("459,517개 저장소"), 원형 40pt 썸네일 자리가 예시와 다른지 확인이 필요하다.
 
 ## 주의
-- 검색 Service는 취소를 `CancellationError`로 올린다. `RepositorySearchError`가 아니다(D-53). #5의 ViewModel은 취소를 에러 화면으로 보내지 않는다.
-- `requestRejected`(422)는 원인이 둘이다: 검색어 문제(256자 초과 등)와 1,000건을 넘는 페이지. #5는 1페이지만 요청하므로 검색어 문제로 안내한다. 2페이지 이상의 해석은 #9에서 한다(D-54).
-- `rateLimited(retryAt:)`의 시각은 없을 수 있다(D-55). #5의 안내 문구는 두 경우를 모두 다룬다.
+- 요청 한도는 클라이언트마다 따로 센다. 호스트의 curl, 호스트의 `URLSession`, 시뮬레이터의 앱이 각각 분당 10회를 받았다(2026-12-23 확인, 이유 미확정). 앱의 한도 초과 화면을 띄우려면 앱 안에서 같은 검색어를 11번 넘게 제출한다. 자세한 내용은 `REVIEW.md` 2번.
+- `xcodebuild test`가 빌드 뒤 테스트 러너를 띄우지 못하고 멈추면(몇 분간 로그 없음) 프로세스를 끝내고 `xcrun simctl boot <기기>`로 시뮬레이터를 직접 부팅한 뒤 다시 돌린다. 세션 06에서 세 번 겪었다.
+- 로딩과 네트워크 에러 화면은 임시 코드(응답 지연 Service, 연결되지 않는 프록시를 지정한 세션)를 `RepoSearchApp`에 잠깐 넣어 확인했다. #10에서 스텁 주입이 생기면 그것을 쓴다.
+- iOS 17.5에서 한도 만료 직후 "다시 시도"가 결과를 내지 못한 적이 한 번 있다. 재현되지 않았고 원인은 모른다(`REVIEW.md` 2번).
+- 임시 UI 테스트를 길게 돌릴 때는 명령 제한 시간(10분)을 넘지 않게 버전별로 나눠 실행한다.
+- `SearchResultsViewModel.search`와 `retry`는 작업(`Task`)을 돌려준다. 테스트는 그 작업을 기다린다. 화면은 쓰지 않는다.
+- #9(페이징)는 `SearchResultsViewModel`에 얹는다. 지금은 1페이지만 요청하므로 `requestRejected`를 검색어 문제로 안내한다. 2페이지 이상의 해석은 #9에서 한다(D-54).
 - 이슈 #9를 시작할 때 댓글 두 개를 읽는다: 프리페치 시점 메모, 1,000건 경계 확인(34페이지가 실제로 몇 건을 돌려주는지 확인할 것).
 - `StubURLProtocol`은 상태가 타입에 하나뿐이다. 이 스텁을 쓰는 스위트는 `.serialized`로 돌리고 시작할 때 `reset()`을 부른다. 스텁을 쓰는 스위트가 둘 이상이 되면(#6 썸네일 로더) 스위트끼리는 병렬로 돌므로 요청별로 상태를 나누는 방식으로 바꿔야 한다.
+- PR #15의 CI 첫 실행이 빌드 단계에서 멈춰 30분 제한으로 취소됐다. 로그는 남지 않았다. 같은 실행을 다시 돌리니 1분 10초에 통과했고, 로컬의 같은 빌드는 39초였다. 원인은 확정하지 못했다. 다시 생기면 `gh run rerun`으로 다시 돌린다.
 - 편집기의 SourceKit 진단("No such module 'Testing'", "Cannot find type ... in scope")은 색인 문제다. `xcodebuild` 결과로 판단한다.
 - 테스트 건수는 결과 묶음에서 읽는다: `xcrun xcresulttool get test-results summary --path <xcresult>`. 매개변수 테스트는 함수 하나를 1건으로 센다.
 - `RepoSearch.xcscheme`에 들여쓰기만 바뀐 변경이 작업 트리에 반복해서 생긴다. Xcode가 프로젝트를 열어 둔 동안 다시 쓰는 것으로 보인다(원인 미확정). 커밋에 넣지 않는다. `git add -A` 대신 파일을 지정해서 스테이징한다.
-- 첫 화면에 `List`를 두지 않는다. iOS 17.5에서 라지 타이틀이 접히거나 검색 바가 숨는다(D-46). #5의 결과 목록은 검색 상태에서만 보이므로 영향이 다를 수 있다. 쓰기 전에 iOS 17.5에서 확인한다.
+- 첫 화면에 `List`를 두지 않는다. iOS 17.5에서 라지 타이틀이 접히거나 검색 바가 숨는다(D-46). 결과 목록도 `ScrollView`로 만들었다(D-59).
 - 화면을 바꾸면 iOS 17.5와 26.5 양쪽에서 스크린샷으로 확인한다. 두 버전의 내비게이션 바와 검색 바 동작이 다르다. iOS 18.0 시뮬레이터(iPhone 15)도 있다.
 - 최근 검색어를 눌렀을 때 iOS 26 이상에서만 검색 상태로 바뀐다(D-50). 그 아래에서는 타이틀이 남는 것이 의도된 동작이다.
 - 시뮬레이터에서 화면을 확인할 때는 임시 UI 테스트가 스크린샷을 저장소 밖 경로에 쓰게 하는 방법을 썼다. 임시 테스트는 커밋하지 않는다.

@@ -38,6 +38,7 @@ private final class FakeRecentSearchStore: RecentSearchStore {
 @Suite("검색 화면 ViewModel")
 struct SearchViewModelTests {
     private let store = FakeRecentSearchStore()
+    private let service = ControlledSearchService(immediate: .success(.sample(count: 1)))
     private let base = Date(timeIntervalSince1970: 1_800_000_000)
 
     private func keyword(_ text: String) throws -> SearchKeyword {
@@ -55,7 +56,7 @@ struct SearchViewModelTests {
 
     private func makeViewModel(now offset: TimeInterval = 1_000) -> SearchViewModel {
         let date = base.addingTimeInterval(offset)
-        return SearchViewModel(store: store, now: { date })
+        return SearchViewModel(store: store, searchService: service, now: { date })
     }
 
     private func texts(_ searches: RecentSearches) -> [String] {
@@ -213,6 +214,78 @@ struct SearchViewModelTests {
 
         #expect(viewModel.phase == .recent)
         #expect(texts(viewModel.recentSearches) == ["swift", "rxswift"])
+    }
+
+    // MARK: 검색 실행
+
+    @Test("제출하면 그 검색어의 첫 페이지를 요청한다")
+    func submitStartsSearch() async throws {
+        let viewModel = makeViewModel()
+
+        viewModel.query = " swift "
+        viewModel.submit()
+
+        #expect(viewModel.results.state == .loading)
+        await service.waitForRequests(1)
+        #expect(await service.requests == [.init(keyword: try keyword("swift"), page: 1)])
+    }
+
+    @Test("최근 검색어를 누르면 그 검색어의 첫 페이지를 요청한다")
+    func selectStartsSearch() async throws {
+        try seed(["swift", "rxswift"])
+        let viewModel = makeViewModel()
+
+        viewModel.select(try #require(viewModel.recentSearches.items.last))
+
+        #expect(viewModel.results.state == .loading)
+        await service.waitForRequests(1)
+        #expect(await service.requests == [.init(keyword: try keyword("rxswift"), page: 1)])
+    }
+
+    @Test("공백뿐인 입력은 제출해도 요청하지 않는다")
+    func blankSubmitDoesNotSearch() async {
+        let viewModel = makeViewModel()
+
+        viewModel.query = "  "
+        viewModel.submit()
+
+        #expect(viewModel.results.state == .idle)
+        #expect(await service.requests.isEmpty)
+    }
+
+    @Test("같은 검색어를 다시 제출하면 다시 요청한다")
+    func resubmitSearchesAgain() async {
+        let viewModel = makeViewModel()
+
+        viewModel.query = "swift"
+        viewModel.submit()
+        await service.waitForRequests(1)
+        viewModel.submit()
+        await service.waitForRequests(2)
+
+        #expect(await service.requests.count == 2)
+    }
+
+    @Test("제출한 뒤 글자를 고치면 검색을 그만둔다")
+    func editingAfterSubmitCancelsSearch() {
+        let viewModel = makeViewModel()
+        viewModel.query = "swift"
+        viewModel.submit()
+        #expect(viewModel.results.state == .loading)
+
+        viewModel.query = "swif"
+
+        #expect(viewModel.results.state == .idle)
+    }
+
+    @Test("제출하면서 검색 바의 글자가 정리되어도 검색을 그만두지 않는다")
+    func normalizingQueryKeepsSearch() {
+        let viewModel = makeViewModel()
+
+        viewModel.query = "  swift \n"
+        viewModel.submit()
+
+        #expect(viewModel.results.state == .loading)
     }
 
     // MARK: 최근 검색어 선택
