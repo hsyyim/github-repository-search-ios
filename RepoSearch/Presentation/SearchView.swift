@@ -163,15 +163,24 @@ struct SearchView: View {
 
     private func showResults(for search: RecentSearch) {
         viewModel.select(search)
-        // 제출했을 때와 같은 모양(타이틀 접힘, 취소 버튼)이 되게 검색 상태로 바꾼다.
-        // 그러면 검색 바가 포커스를 받아 키보드가 결과를 가리므로 포커스를 바로 내린다.
-        // 포커스를 내리는 `searchFocused`는 iOS 18부터 있고 iOS 18.0에서는 키보드가 내려가지
-        // 않아서, 동작을 확인한 iOS 26부터만 검색 상태로 바꾼다. 그 아래에서는 타이틀이 그대로 남는다.
         if #available(iOS 26, *) {
+            // 제출했을 때와 같은 모양(타이틀 접힘, 취소 버튼)이 되게 검색 상태로 바꾼다.
+            // 그러면 검색 바가 포커스를 받아 키보드가 결과를 가리므로 포커스를 바로 내린다.
+            // 포커스를 내리는 `searchFocused`는 iOS 18부터 있고 iOS 18.0에서는 키보드가 내려가지
+            // 않아서, 동작을 확인한 iOS 26부터만 검색 상태로 바꾼다. 그 아래에서는 타이틀이 그대로 남는다.
             isSearchPresented = true
             Task { @MainActor in
                 isSearchFocused = false
             }
+        } else {
+            // 검색 바에 포커스가 있는 채로(입력 중인 자동완성, 검색 바를 누른 뒤의 최근 검색어)
+            // 항목을 누르면 키보드가 남아 결과를 가린다. 직접 제출했을 때처럼 키보드를 내린다.
+            UIApplication.shared.sendAction(
+                #selector(UIResponder.resignFirstResponder),
+                to: nil,
+                from: nil,
+                for: nil
+            )
         }
     }
 }
