@@ -10,6 +10,7 @@ import SwiftUI
 /// 검색 결과. 로딩, 목록, 0건, 에러 중 하나를 보여 준다.
 struct SearchResultsView: View {
     let viewModel: SearchResultsViewModel
+    let thumbnailLoader: ThumbnailLoader
 
     var body: some View {
         switch viewModel.state {
@@ -49,9 +50,7 @@ struct SearchResultsView: View {
 
     private func row(_ repository: Repository) -> some View {
         HStack(spacing: 12) {
-            // 썸네일이 들어올 자리(#6).
-            Circle()
-                .fill(.quaternary)
+            ThumbnailView(url: repository.avatarURL, loader: thumbnailLoader)
                 .frame(width: 40, height: 40)
                 .accessibilityHidden(true)
 

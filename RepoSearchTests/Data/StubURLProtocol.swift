@@ -10,8 +10,8 @@ import os
 
 /// 네트워크 대신 정해 둔 응답을 돌려준다. 받은 요청은 기록한다.
 ///
-/// 상태가 타입에 하나뿐이라 이 스텁을 쓰는 스위트는 `.serialized`로 돌리고,
-/// 테스트를 시작할 때 `reset()`을 부른다.
+/// 상태는 요청 주소의 호스트별로 나뉜다. 스위트끼리는 병렬로 돌기 때문에 스위트마다 다른 호스트를 쓴다.
+/// 한 스위트 안에서는 상태가 하나이므로 `.serialized`로 돌리고, 테스트를 시작할 때 `reset(host:)`을 부른다.
 final class StubURLProtocol: URLProtocol {
     enum Stub: Sendable {
         case response(status: Int, headers: [String: String] = [:], body: Data = Data())
@@ -23,18 +23,18 @@ final class StubURLProtocol: URLProtocol {
         var requests: [URLRequest] = []
     }
 
-    private static let state = OSAllocatedUnfairLock(initialState: State())
+    private static let states = OSAllocatedUnfairLock(initialState: [String: State]())
 
-    static var requests: [URLRequest] {
-        state.withLock { $0.requests }
+    static func requests(host: String) -> [URLRequest] {
+        states.withLock { $0[host]?.requests ?? [] }
     }
 
-    static func reset() {
-        state.withLock { $0 = State() }
+    static func reset(host: String) {
+        states.withLock { $0[host] = nil }
     }
 
-    static func setStub(_ stub: Stub) {
-        state.withLock { $0.stub = stub }
+    static func setStub(_ stub: Stub, host: String) {
+        states.withLock { $0[host, default: State()].stub = stub }
     }
 
     /// 이 스텁만 거치는 세션. 디스크 캐시와 쿠키를 쓰지 않는다.
@@ -50,9 +50,10 @@ final class StubURLProtocol: URLProtocol {
 
     override func startLoading() {
         let request = self.request
-        let stub = Self.state.withLock { state -> Stub? in
-            state.requests.append(request)
-            return state.stub
+        let host = request.url?.host() ?? ""
+        let stub = Self.states.withLock { states -> Stub? in
+            states[host, default: State()].requests.append(request)
+            return states[host]?.stub
         }
 
         switch stub {
