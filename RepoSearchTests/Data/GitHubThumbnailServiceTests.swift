@@ -40,6 +40,16 @@ struct GitHubThumbnailServiceTests {
         #expect(requests.first?.url?.absoluteString == expected)
     }
 
+    @Test("요청 제한 시간은 10초다")
+    func setsTimeout() async throws {
+        StubURLProtocol.setStub(.response(status: 200), host: Self.host)
+
+        _ = try await makeService().data(for: avatarURL)
+
+        let request = try #require(StubURLProtocol.requests(host: Self.host).first)
+        #expect(request.timeoutInterval == 10)
+    }
+
     @Test("응답 본문을 그대로 돌려준다")
     func returnsBody() async throws {
         let body = Data([0x89, 0x50, 0x4E, 0x47])

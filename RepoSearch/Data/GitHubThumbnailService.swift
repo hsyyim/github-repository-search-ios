@@ -12,6 +12,10 @@ struct GitHubThumbnailService: ThumbnailService {
     /// 요청하는 이미지의 한 변(픽셀). 화면의 40pt 자리를 3배율까지 채운다.
     static let pixelSize = 120
 
+    /// 요청 제한 시간(초). 응답이 2KB 안팎이라 이 안에 오지 않으면 멈춘 것으로 보고 실패시킨다.
+    /// 기본값(60초)을 두면 멈춘 요청이 그동안 회색 원으로 남고 다시 시도도 늦어진다.
+    static let timeout: TimeInterval = 10
+
     private let session: URLSession
 
     init(session: URLSession) {
@@ -22,7 +26,8 @@ struct GitHubThumbnailService: ThumbnailService {
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await session.data(from: Self.sized(url))
+            let request = URLRequest(url: Self.sized(url), timeoutInterval: Self.timeout)
+            (data, response) = try await session.data(for: request)
         } catch let error as URLError where error.code == .cancelled {
             throw CancellationError()
         } catch is CancellationError {
