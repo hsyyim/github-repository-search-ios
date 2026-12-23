@@ -14,10 +14,13 @@ struct RepoSearchApp: App {
         store: UserDefaultsRecentSearchStore(defaults: .standard),
         searchService: GitHubRepositorySearchService(session: .shared)
     )
+    @State private var thumbnailLoader = ThumbnailLoader(
+        service: GitHubThumbnailService(session: .shared)
+    )
 
     var body: some Scene {
         WindowGroup {
-            SearchView(viewModel: searchViewModel)
+            SearchView(viewModel: searchViewModel, thumbnailLoader: thumbnailLoader)
         }
     }
 }

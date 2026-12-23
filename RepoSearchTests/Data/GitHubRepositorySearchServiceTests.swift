@@ -12,10 +12,13 @@ import Testing
 /// `URLProtocol` 스텁으로 요청 조립, 디코딩과 매핑, 에러 구분을 확인한다. 실제 API를 부르지 않는다.
 @Suite("저장소 검색 Service (GitHub)", .serialized)
 struct GitHubRepositorySearchServiceTests {
+    /// 스텁의 상태를 다른 스위트와 나누는 기준. Service가 요청하는 호스트다.
+    private static let host = "api.github.com"
+
     private let now = Date(timeIntervalSince1970: 1_800_000_000)
 
     init() {
-        StubURLProtocol.reset()
+        StubURLProtocol.reset(host: Self.host)
     }
 
     private func makeService() -> GitHubRepositorySearchService {
@@ -28,7 +31,7 @@ struct GitHubRepositorySearchServiceTests {
     }
 
     private func stub(status: Int, headers: [String: String] = [:], json: String = "{}") {
-        StubURLProtocol.setStub(.response(status: status, headers: headers, body: Data(json.utf8)))
+        StubURLProtocol.setStub(.response(status: status, headers: headers, body: Data(json.utf8)), host: Self.host)
     }
 
     /// 실제 응답에서 쓰는 필드와 쓰지 않는 필드 일부만 남긴 것.
@@ -77,8 +80,8 @@ struct GitHubRepositorySearchServiceTests {
 
         _ = try await makeService().search(try keyword("swift"), page: 3)
 
-        let request = try #require(StubURLProtocol.requests.first)
-        #expect(StubURLProtocol.requests.count == 1)
+        let request = try #require(StubURLProtocol.requests(host: Self.host).first)
+        #expect(StubURLProtocol.requests(host: Self.host).count == 1)
         #expect(request.url?.absoluteString
             == "https://api.github.com/search/repositories?q=swift&page=3&per_page=30")
         #expect(request.httpMethod == "GET")
@@ -99,7 +102,7 @@ struct GitHubRepositorySearchServiceTests {
 
         _ = try await makeService().search(try keyword(input), page: 1)
 
-        let url = try #require(StubURLProtocol.requests.first?.url)
+        let url = try #require(StubURLProtocol.requests(host: Self.host).first?.url)
         #expect(url.absoluteString
             == "https://api.github.com/search/repositories?q=\(encoded)&page=1&per_page=30")
     }
@@ -241,7 +244,7 @@ struct GitHubRepositorySearchServiceTests {
         .networkConnectionLost,
     ])
     func mapsTransportFailure(code: URLError.Code) async throws {
-        StubURLProtocol.setStub(.failure(code))
+        StubURLProtocol.setStub(.failure(code), host: Self.host)
 
         await #expect(throws: RepositorySearchError.network) {
             try await makeService().search(try keyword("swift"), page: 1)
@@ -252,7 +255,7 @@ struct GitHubRepositorySearchServiceTests {
 
     @Test("세션이 취소를 알리면 CancellationError로 올린다")
     func mapsCancelledURLError() async throws {
-        StubURLProtocol.setStub(.failure(.cancelled))
+        StubURLProtocol.setStub(.failure(.cancelled), host: Self.host)
 
         await #expect(throws: CancellationError.self) {
             try await makeService().search(try keyword("swift"), page: 1)

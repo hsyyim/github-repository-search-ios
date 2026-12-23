@@ -10,6 +10,7 @@ import SwiftUI
 /// 검색 화면. 검색 바 아래에 최근 검색어, 입력 중 화면, 검색 결과 중 하나를 보여 준다.
 struct SearchView: View {
     @Bindable var viewModel: SearchViewModel
+    let thumbnailLoader: ThumbnailLoader
 
     @State private var isSearchPresented = false
     @State private var isConfirmingRemoveAll = false
@@ -52,7 +53,7 @@ struct SearchView: View {
             // 자동완성이 들어올 자리(#8).
             Color.clear
         case .results:
-            SearchResultsView(viewModel: viewModel.results)
+            SearchResultsView(viewModel: viewModel.results, thumbnailLoader: thumbnailLoader)
         }
     }
 

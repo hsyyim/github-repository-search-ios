@@ -1,0 +1,50 @@
+//
+//  GitHubThumbnailService.swift
+//  RepoSearch
+//
+//  Created by Hans Yim on 12/23/26.
+//
+
+import Foundation
+
+/// GitHub 아바타를 작은 크기로 내려받는다.
+struct GitHubThumbnailService: ThumbnailService {
+    /// 요청하는 이미지의 한 변(픽셀). 화면의 40pt 자리를 3배율까지 채운다.
+    static let pixelSize = 120
+
+    private let session: URLSession
+
+    init(session: URLSession) {
+        self.session = session
+    }
+
+    func data(for url: URL) async throws -> Data {
+        let data: Data
+        let response: URLResponse
+        do {
+            (data, response) = try await session.data(from: Self.sized(url))
+        } catch let error as URLError where error.code == .cancelled {
+            throw CancellationError()
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            throw ThumbnailError.network
+        }
+
+        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+            throw ThumbnailError.badResponse
+        }
+        return data
+    }
+
+    /// 크기 파라미터 `s`를 붙인다. 주소에 있던 다른 쿼리는 그대로 두고, 이미 `s`가 있으면 바꾼다.
+    static func sized(_ url: URL) -> URL {
+        guard var components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
+            return url
+        }
+        var items = (components.queryItems ?? []).filter { $0.name != "s" }
+        items.append(URLQueryItem(name: "s", value: String(pixelSize)))
+        components.queryItems = items
+        return components.url ?? url
+    }
+}
