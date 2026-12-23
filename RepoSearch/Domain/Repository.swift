@@ -8,7 +8,7 @@
 import Foundation
 
 /// GitHub 저장소. 검색 결과의 한 항목이다.
-struct Repository: Identifiable, Equatable, Sendable {
+struct Repository: Identifiable, Hashable, Sendable {
     /// GitHub이 매긴 저장소 번호. 이름은 소유자가 다르면 겹치므로 식별에 쓰지 않는다.
     let id: Int
     let name: String
