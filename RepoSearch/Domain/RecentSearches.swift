@@ -50,6 +50,11 @@ struct RecentSearches: Equatable, Sendable {
         }
     }
 
+    /// 자동완성 제안. `keyword`가 들어 있는 검색어를 목록 순서 그대로 돌려준다(대소문자 무시).
+    func suggestions(matching keyword: SearchKeyword) -> [RecentSearch] {
+        items.filter { $0.keyword.range(of: keyword) != nil }
+    }
+
     mutating func remove(_ keyword: SearchKeyword) {
         items.removeAll { $0.keyword.isSameKeyword(as: keyword) }
     }

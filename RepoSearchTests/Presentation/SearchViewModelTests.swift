@@ -313,6 +313,62 @@ struct SearchViewModelTests {
         #expect(store.stored == viewModel.recentSearches)
     }
 
+    // MARK: 자동완성
+
+    @Test("입력 중이면 입력한 글자가 들어 있는 최근 검색어를 제안한다")
+    func suggestsWhileTyping() throws {
+        try seed(["RxSwift", "kotlin", "swift"])
+        let viewModel = makeViewModel()
+
+        viewModel.query = " SW "
+
+        #expect(viewModel.phase == .typing)
+        #expect(viewModel.suggestions.map(\.keyword.text) == ["RxSwift", "swift"])
+    }
+
+    @Test("검색어가 비어 있거나 공백뿐이면 제안이 없다", arguments: ["", "  "])
+    func noSuggestionsWhenBlank(query: String) throws {
+        try seed(["swift"])
+        let viewModel = makeViewModel()
+
+        viewModel.query = query
+
+        #expect(viewModel.suggestions.isEmpty)
+    }
+
+    @Test("제출한 뒤에는 제안이 없고, 글자를 고치면 다시 나온다")
+    func noSuggestionsAfterSubmit() throws {
+        try seed(["swift"])
+        let viewModel = makeViewModel()
+        viewModel.query = "swi"
+
+        viewModel.submit()
+        #expect(viewModel.suggestions.isEmpty)
+
+        viewModel.query = "sw"
+        #expect(viewModel.suggestions.map(\.keyword.text) == ["swi", "swift"])
+    }
+
+    @Test("제안을 선택하면 그 검색어로 검색하고 검색 시각을 지금으로 바꾼다")
+    func selectsSuggestion() throws {
+        try seed(["kotlin", "RxSwift"])
+        let viewModel = makeViewModel(now: 500)
+        viewModel.query = "swift"
+        let suggestion = try #require(viewModel.suggestions.first)
+
+        viewModel.select(suggestion)
+
+        let selected = try keyword("RxSwift")
+        #expect(viewModel.phase == .results(selected))
+        #expect(viewModel.query == "RxSwift")
+        #expect(viewModel.suggestions.isEmpty)
+        #expect(viewModel.recentSearches.items.first == RecentSearch(
+            keyword: selected,
+            searchedAt: base.addingTimeInterval(500)
+        ))
+        #expect(texts(store.stored) == ["RxSwift", "kotlin"])
+    }
+
     // MARK: 삭제
 
     @Test("최근 검색어 하나를 지우면 그 항목만 빠지고 저장된다")

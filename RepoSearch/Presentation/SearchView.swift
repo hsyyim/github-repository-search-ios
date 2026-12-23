@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// 검색 화면. 검색 바 아래에 최근 검색어, 입력 중 화면, 검색 결과 중 하나를 보여 준다.
+/// 검색 화면. 검색 바 아래에 최근 검색어, 자동완성, 검색 결과 중 하나를 보여 준다.
 struct SearchView: View {
     @Bindable var viewModel: SearchViewModel
     let thumbnailLoader: ThumbnailLoader
@@ -50,8 +50,7 @@ struct SearchView: View {
                 recentList
             }
         case .typing:
-            // 자동완성이 들어올 자리(#8).
-            Color.clear
+            suggestionList
         case .results:
             SearchResultsView(viewModel: viewModel.results, thumbnailLoader: thumbnailLoader)
         }
@@ -73,7 +72,7 @@ struct SearchView: View {
                 .padding(.vertical, 12)
 
                 ForEach(viewModel.recentSearches.items, id: \.keyword.text) { search in
-                    row(search)
+                    row(search, title: Text(search.keyword.text), removable: true)
                     Divider()
                 }
             }
@@ -81,30 +80,79 @@ struct SearchView: View {
         }
     }
 
-    private func row(_ search: RecentSearch) -> some View {
-        HStack {
+    /// 자동완성. 입력한 글자가 들어 있는 최근 검색어를 검색 날짜와 함께 보여 준다. 없으면 비워 둔다.
+    private var suggestionList: some View {
+        ScrollView {
+            LazyVStack(spacing: 0) {
+                ForEach(viewModel.suggestions, id: \.keyword.text) { search in
+                    row(
+                        search,
+                        title: Text(highlightedTitle(of: search)),
+                        date: SearchDateText.text(for: search.searchedAt)
+                    )
+                    Divider()
+                }
+            }
+            .padding(.horizontal)
+        }
+    }
+
+    /// 최근 검색어와 자동완성이 함께 쓰는 행. 자동완성은 날짜가 있고 삭제 버튼이 없다.
+    private func row(
+        _ search: RecentSearch,
+        title: Text,
+        date: String? = nil,
+        removable: Bool = false
+    ) -> some View {
+        HStack(spacing: 0) {
             Button {
                 showResults(for: search)
             } label: {
-                Text(search.keyword.text)
-                    .lineLimit(1)
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .contentShape(Rectangle())
+                HStack(spacing: 12) {
+                    Image(systemName: "clock")
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                    title
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if let date {
+                        Text(date)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .monospacedDigit()
+                    }
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
 
-            Button {
-                viewModel.remove(search)
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
+            if removable {
+                Button {
+                    viewModel.remove(search)
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(search.keyword.text) 삭제")
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("\(search.keyword.text) 삭제")
         }
+    }
+
+    /// 입력한 글자와 일치하는 부분을 굵게 한 검색어.
+    private func highlightedTitle(of search: RecentSearch) -> AttributedString {
+        let text = search.keyword.text
+        var title = AttributedString(text)
+        if let typed = SearchKeyword(viewModel.query),
+           let match = search.keyword.range(of: typed),
+           let range = Range(match, in: title) {
+            title[range].font = .body.bold()
+        }
+        return title
     }
 
     private func message(_ text: String) -> some View {
@@ -115,15 +163,24 @@ struct SearchView: View {
 
     private func showResults(for search: RecentSearch) {
         viewModel.select(search)
-        // 제출했을 때와 같은 모양(타이틀 접힘, 취소 버튼)이 되게 검색 상태로 바꾼다.
-        // 그러면 검색 바가 포커스를 받아 키보드가 결과를 가리므로 포커스를 바로 내린다.
-        // 포커스를 내리는 `searchFocused`는 iOS 18부터 있고 iOS 18.0에서는 키보드가 내려가지
-        // 않아서, 동작을 확인한 iOS 26부터만 검색 상태로 바꾼다. 그 아래에서는 타이틀이 그대로 남는다.
         if #available(iOS 26, *) {
+            // 제출했을 때와 같은 모양(타이틀 접힘, 취소 버튼)이 되게 검색 상태로 바꾼다.
+            // 그러면 검색 바가 포커스를 받아 키보드가 결과를 가리므로 포커스를 바로 내린다.
+            // 포커스를 내리는 `searchFocused`는 iOS 18부터 있고 iOS 18.0에서는 키보드가 내려가지
+            // 않아서, 동작을 확인한 iOS 26부터만 검색 상태로 바꾼다. 그 아래에서는 타이틀이 그대로 남는다.
             isSearchPresented = true
             Task { @MainActor in
                 isSearchFocused = false
             }
+        } else {
+            // 검색 바에 포커스가 있는 채로(입력 중인 자동완성, 검색 바를 누른 뒤의 최근 검색어)
+            // 항목을 누르면 키보드가 남아 결과를 가린다. 직접 제출했을 때처럼 키보드를 내린다.
+            UIApplication.shared.sendAction(
+                #selector(UIResponder.resignFirstResponder),
+                to: nil,
+                from: nil,
+                for: nil
+            )
         }
     }
 }

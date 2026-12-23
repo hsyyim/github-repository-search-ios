@@ -45,6 +45,12 @@ final class SearchViewModel {
         return SearchKeyword(query) == nil ? .recent : .typing
     }
 
+    /// 자동완성 제안. 입력 중일 때만 있고, 입력한 글자가 들어 있는 최근 검색어다.
+    var suggestions: [RecentSearch] {
+        guard submitted == nil, let keyword = SearchKeyword(query) else { return [] }
+        return recentSearches.suggestions(matching: keyword)
+    }
+
     private var submitted: SearchKeyword?
     private let store: any RecentSearchStore
     private let now: () -> Date
@@ -76,7 +82,7 @@ final class SearchViewModel {
         search(keyword)
     }
 
-    /// 최근 검색어를 눌러 검색한다. 검색 시각이 지금으로 바뀐다.
+    /// 최근 검색어나 자동완성 제안을 눌러 검색한다. 검색 시각이 지금으로 바뀐다.
     func select(_ search: RecentSearch) {
         self.search(search.keyword)
     }
