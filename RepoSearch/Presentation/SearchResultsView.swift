@@ -12,7 +12,18 @@ struct SearchResultsView: View {
     let viewModel: SearchResultsViewModel
     let thumbnailLoader: ThumbnailLoader
 
+    /// 행을 눌러 연 저장소. 값이 있는 동안 웹 페이지 화면이 올라와 있다.
+    @State private var openedRepository: Repository?
+
     var body: some View {
+        content
+            .navigationDestination(item: $openedRepository) { repository in
+                RepositoryWebView(repository: repository)
+            }
+    }
+
+    @ViewBuilder
+    private var content: some View {
         switch viewModel.state {
         case .idle:
             Color.clear
@@ -49,6 +60,16 @@ struct SearchResultsView: View {
     }
 
     private func row(_ repository: Repository) -> some View {
+        Button {
+            openedRepository = repository
+        } label: {
+            rowLabel(repository)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func rowLabel(_ repository: Repository) -> some View {
         HStack(spacing: 12) {
             ThumbnailView(url: repository.avatarURL, loader: thumbnailLoader)
                 .frame(width: 40, height: 40)
@@ -66,7 +87,6 @@ struct SearchResultsView: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding(.vertical, 10)
-        .accessibilityElement(children: .combine)
     }
 
     private func failure(_ error: RepositorySearchError) -> some View {
