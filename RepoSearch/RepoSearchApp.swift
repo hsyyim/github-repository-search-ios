@@ -9,14 +9,36 @@ import SwiftUI
 
 @main
 struct RepoSearchApp: App {
+    @State private var searchViewModel: SearchViewModel
+    @State private var thumbnailLoader: ThumbnailLoader
+
     /// 의존성은 여기서 한 번 조립한다.
-    @State private var searchViewModel = SearchViewModel(
-        store: UserDefaultsRecentSearchStore(defaults: .standard),
-        searchService: GitHubRepositorySearchService(session: .shared)
-    )
-    @State private var thumbnailLoader = ThumbnailLoader(
-        service: GitHubThumbnailService(session: .shared)
-    )
+    init() {
+        var searchService: any RepositorySearchService = GitHubRepositorySearchService(session: .shared)
+        var thumbnailService: any ThumbnailService = GitHubThumbnailService(session: .shared)
+        var initialQuery: String?
+
+        #if DEBUG
+        // 실행 인자가 있으면 네트워크를 스텁으로 바꾼다. 화면 확인과 UI 테스트에 쓴다.
+        let launch = LaunchConfiguration(defaults: .standard)
+        if let scenario = launch.stub {
+            searchService = StubRepositorySearchService(scenario: scenario)
+            thumbnailService = StubThumbnailService()
+        }
+        initialQuery = launch.initialQuery
+        #endif
+
+        let searchViewModel = SearchViewModel(
+            store: UserDefaultsRecentSearchStore(defaults: .standard),
+            searchService: searchService
+        )
+        if let initialQuery {
+            searchViewModel.query = initialQuery
+            searchViewModel.submit()
+        }
+        _searchViewModel = State(initialValue: searchViewModel)
+        _thumbnailLoader = State(initialValue: ThumbnailLoader(service: thumbnailService))
+    }
 
     var body: some Scene {
         WindowGroup {
