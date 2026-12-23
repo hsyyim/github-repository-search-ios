@@ -65,9 +65,14 @@ actor ControlledSearchService: RepositorySearchService {
 }
 
 extension RepositorySearchPage {
-    /// 저장소 `count`개가 든 페이지.
-    static func sample(count: Int, totalCount: Int? = nil, prefix: String = "repo") -> RepositorySearchPage {
-        let repositories = (0..<count).map { index in
+    /// 저장소 `count`개가 든 페이지. 식별자는 `firstID`부터 차례로 붙는다.
+    static func sample(
+        count: Int,
+        totalCount: Int? = nil,
+        prefix: String = "repo",
+        firstID: Int = 0
+    ) -> RepositorySearchPage {
+        let repositories = (firstID..<firstID + count).map { index in
             Repository(
                 id: index,
                 name: "\(prefix)\(index)",

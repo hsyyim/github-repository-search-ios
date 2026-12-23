@@ -21,7 +21,7 @@ struct SearchResultsViewModelTests {
     }
 
     private func loaded(_ page: RepositorySearchPage) -> SearchResultsViewModel.State {
-        .loaded(totalCount: page.totalCount, repositories: page.repositories)
+        .loaded(totalCount: page.totalCount, repositories: page.repositories, nextPage: .finished)
     }
 
     // MARK: 로딩, 성공, 0건
@@ -47,7 +47,7 @@ struct SearchResultsViewModelTests {
         await service.respond(to: 0, with: .success(page))
         await task.value
 
-        #expect(viewModel.state == .loaded(totalCount: 12_345, repositories: page.repositories))
+        #expect(viewModel.state == .loaded(totalCount: 12_345, repositories: page.repositories, nextPage: .idle))
         #expect(await service.requests == [.init(keyword: swift, page: 1)])
     }
 

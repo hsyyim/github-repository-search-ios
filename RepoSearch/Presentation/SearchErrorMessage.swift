@@ -17,7 +17,7 @@ enum SearchErrorMessage {
         case .rateLimited(let retryAt):
             rateLimitedText(retryAt: retryAt, now: now)
         case .requestRejected:
-            // 이 화면은 1페이지만 요청하므로 검색어 문제다(D-54).
+            // 첫 페이지의 거절은 검색어 문제다. 다음 페이지의 거절은 끝으로 처리해서 여기 오지 않는다(D-54).
             "검색어를 확인해 주세요"
         case .server, .invalidResponse:
             "문제가 발생했습니다"

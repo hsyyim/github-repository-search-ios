@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// 검색 결과. 로딩, 목록, 0건, 에러 중 하나를 보여 준다.
+/// 검색 결과. 로딩, 목록, 0건, 에러 중 하나를 보여 준다. 목록은 내려가면 다음 페이지가 이어 붙는다.
 struct SearchResultsView: View {
     let viewModel: SearchResultsViewModel
     let thumbnailLoader: ThumbnailLoader
@@ -30,8 +30,8 @@ struct SearchResultsView: View {
         case .loading:
             ProgressView()
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-        case .loaded(let totalCount, let repositories):
-            list(totalCount: totalCount, repositories: repositories)
+        case .loaded(let totalCount, let repositories, let nextPage):
+            list(totalCount: totalCount, repositories: repositories, nextPage: nextPage)
         case .empty:
             Text("검색 결과가 없습니다")
                 .foregroundStyle(.secondary)
@@ -42,7 +42,11 @@ struct SearchResultsView: View {
     }
 
     /// 최근 검색어 목록과 같은 이유로 `List`를 쓰지 않는다(D-46).
-    private func list(totalCount: Int, repositories: [Repository]) -> some View {
+    private func list(
+        totalCount: Int,
+        repositories: [Repository],
+        nextPage: SearchResultsViewModel.NextPage
+    ) -> some View {
         ScrollView {
             LazyVStack(spacing: 0) {
                 Text("\(totalCount.formatted())개 저장소")
@@ -53,7 +57,11 @@ struct SearchResultsView: View {
 
                 ForEach(repositories) { repository in
                     row(repository)
+                        // 다음 페이지를 요청할지는 ViewModel이 정한다(D-12).
+                        .onAppear { viewModel.rowAppeared(repository.id) }
                 }
+
+                footer(nextPage)
             }
             .padding(.horizontal)
         }
@@ -89,15 +97,43 @@ struct SearchResultsView: View {
         .padding(.vertical, 10)
     }
 
+    /// 목록 아래에 다음 페이지의 로딩이나 실패를 보여 준다.
+    @ViewBuilder
+    private func footer(_ nextPage: SearchResultsViewModel.NextPage) -> some View {
+        switch nextPage {
+        case .idle, .finished:
+            EmptyView()
+        case .loading:
+            ProgressView()
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 20)
+        case .failed(let error):
+            VStack(spacing: 12) {
+                errorText(error)
+                    .font(.subheadline)
+                Button("다시 시도") {
+                    viewModel.retryNextPage()
+                }
+                .buttonStyle(.bordered)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 20)
+        }
+    }
+
+    private func errorText(_ error: RepositorySearchError) -> some View {
+        // 요청 한도 안내는 남은 시간이 줄어들므로 1초마다 다시 그린다.
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            Text(SearchErrorMessage.text(for: error, now: context.date))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .monospacedDigit()
+        }
+    }
+
     private func failure(_ error: RepositorySearchError) -> some View {
         VStack(spacing: 16) {
-            // 요청 한도 안내는 남은 시간이 줄어들므로 1초마다 다시 그린다.
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                Text(SearchErrorMessage.text(for: error, now: context.date))
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .monospacedDigit()
-            }
+            errorText(error)
 
             if SearchErrorMessage.canRetry(error) {
                 // 남은 시간이 있어도 막지 않는다. 기기 시계가 틀리면 남은 시간도 틀리기 때문이다.
