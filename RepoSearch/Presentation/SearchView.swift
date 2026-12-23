@@ -51,9 +51,8 @@ struct SearchView: View {
         case .typing:
             // 자동완성이 들어올 자리(#8).
             Color.clear
-        case .results(let keyword):
-            // 검색 결과 목록이 들어올 자리(#5).
-            message("\"\(keyword.text)\" 검색 결과")
+        case .results:
+            SearchResultsView(viewModel: viewModel.results)
         }
     }
 

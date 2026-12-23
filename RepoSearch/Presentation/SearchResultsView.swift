@@ -1,0 +1,95 @@
+//
+//  SearchResultsView.swift
+//  RepoSearch
+//
+//  Created by Hans Yim on 12/23/26.
+//
+
+import SwiftUI
+
+/// 검색 결과. 로딩, 목록, 0건, 에러 중 하나를 보여 준다.
+struct SearchResultsView: View {
+    let viewModel: SearchResultsViewModel
+
+    var body: some View {
+        switch viewModel.state {
+        case .idle:
+            Color.clear
+        case .loading:
+            ProgressView()
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        case .loaded(let totalCount, let repositories):
+            list(totalCount: totalCount, repositories: repositories)
+        case .empty:
+            Text("검색 결과가 없습니다")
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        case .failed(let error):
+            failure(error)
+        }
+    }
+
+    /// 최근 검색어 목록과 같은 이유로 `List`를 쓰지 않는다(D-46).
+    private func list(totalCount: Int, repositories: [Repository]) -> some View {
+        ScrollView {
+            LazyVStack(spacing: 0) {
+                Text("\(totalCount.formatted())개 저장소")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 12)
+
+                ForEach(repositories) { repository in
+                    row(repository)
+                    Divider()
+                }
+            }
+            .padding(.horizontal)
+        }
+    }
+
+    private func row(_ repository: Repository) -> some View {
+        HStack(spacing: 12) {
+            // 썸네일이 들어올 자리(#6).
+            Circle()
+                .fill(.quaternary)
+                .frame(width: 40, height: 40)
+                .accessibilityHidden(true)
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(repository.name)
+                    .font(.body)
+                    .lineLimit(1)
+                Text(repository.ownerLogin)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.vertical, 10)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func failure(_ error: RepositorySearchError) -> some View {
+        VStack(spacing: 16) {
+            // 요청 한도 안내는 남은 시간이 줄어들므로 1초마다 다시 그린다.
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                Text(SearchErrorMessage.text(for: error, now: context.date))
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .monospacedDigit()
+            }
+
+            if SearchErrorMessage.canRetry(error) {
+                // 남은 시간이 있어도 막지 않는다. 기기 시계가 틀리면 남은 시간도 틀리기 때문이다.
+                Button("다시 시도") {
+                    viewModel.retry()
+                }
+                .buttonStyle(.bordered)
+            }
+        }
+        .padding()
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+}
