@@ -5,23 +5,22 @@
 갱신: 2026-12-22 (세션 05)
 
 ## 지금 상태
-- 이슈 #1, #2, #3은 끝났다(PR #12, #13, #14 머지).
-- 이슈 #4(검색 API)는 브랜치 `4-search-api`에 구현했고 PR을 만들었다. 머지는 사용자가 정한다. PR 번호는 `gh pr list`로 확인한다.
+- 이슈 #1 ~ #4는 끝났다(PR #12, #13, #14, #15 머지). 로컬 `main`은 PR #15의 머지 커밋까지 받았다.
+- 작업 트리에 커밋하지 않은 문서 변경이 있다: 이 메모(머지 뒤 상태 반영)와 세션 05 기록(머지 뒤의 프롬프트 한 건 추가). PR #15가 머지된 뒤에 쓴 것이라 그 PR에 들어가지 못했다. 이슈 #5 브랜치를 만들면 첫 커밋으로 넣는다(세션 04 때와 같은 방식).
 - #4로 들어간 것:
   - Domain: `Repository`, `RepositorySearchPage`, `RepositorySearchService`(`search(_:page:)`), `RepositorySearchError`.
   - Data: `GitHubRepositorySearchService`(`URLSession`과 현재 시각을 주입받는다). DTO는 같은 파일 안에 있다.
   - 테스트: `StubURLProtocol`과 Service 통합 테스트 15건.
   - 아직 앱에 연결하지 않았다. `RepoSearchApp`의 조립과 화면 연결은 #5에서 한다.
 - 전체 테스트 68건이 iOS 26.5(iPhone 17)와 iOS 17.5(iPhone 15)에서 통과했다.
-- 브랜치 `3-search-screen`은 로컬과 원격에 남아 있다.
+- 브랜치 `3-search-screen`, `4-search-api`는 로컬과 원격에 남아 있다.
 - 기한은 2026-12-26 10:30이다(D-24).
 
 ## 다음에 할 일
-1. 이슈 #4의 PR이 머지되지 않았으면 사용자에게 머지 여부를 묻는다.
-2. 이슈 #5(검색 결과 화면)의 접근 방식 제안. 시작할 때 사용자에게 원문 대조를 요청한다. `SearchView`의 `.results` 자리에 결과 목록을 넣는다. `SearchViewModel.phase`가 `.results(SearchKeyword)`로 바뀌는 시점이 검색 실행 지점이다.
+1. 이슈 #5(검색 결과 화면)의 접근 방식 제안(2026-12-22 사용자 요청). 시작할 때 사용자에게 원문 대조를 요청한다. `SearchView`의 `.results` 자리에 결과 목록을 넣는다. `SearchViewModel.phase`가 `.results(SearchKeyword)`로 바뀌는 시점이 검색 실행 지점이다. 접근 방식이 승인되어 브랜치를 만들면 작업 트리의 문서 변경을 첫 커밋으로 넣는다. 스킴 파일은 넣지 않는다.
 
 ## 사용자 답을 기다리는 것
-- 이슈 #4 PR의 머지.
+- 없음.
 
 ## 주의
 - 검색 Service는 취소를 `CancellationError`로 올린다. `RepositorySearchError`가 아니다(D-53). #5의 ViewModel은 취소를 에러 화면으로 보내지 않는다.
@@ -29,6 +28,7 @@
 - `rateLimited(retryAt:)`의 시각은 없을 수 있다(D-55). #5의 안내 문구는 두 경우를 모두 다룬다.
 - 이슈 #9를 시작할 때 댓글 두 개를 읽는다: 프리페치 시점 메모, 1,000건 경계 확인(34페이지가 실제로 몇 건을 돌려주는지 확인할 것).
 - `StubURLProtocol`은 상태가 타입에 하나뿐이다. 이 스텁을 쓰는 스위트는 `.serialized`로 돌리고 시작할 때 `reset()`을 부른다. 스텁을 쓰는 스위트가 둘 이상이 되면(#6 썸네일 로더) 스위트끼리는 병렬로 돌므로 요청별로 상태를 나누는 방식으로 바꿔야 한다.
+- PR #15의 CI 첫 실행이 빌드 단계에서 멈춰 30분 제한으로 취소됐다. 로그는 남지 않았다. 같은 실행을 다시 돌리니 1분 10초에 통과했고, 로컬의 같은 빌드는 39초였다. 원인은 확정하지 못했다. 다시 생기면 `gh run rerun`으로 다시 돌린다.
 - 편집기의 SourceKit 진단("No such module 'Testing'", "Cannot find type ... in scope")은 색인 문제다. `xcodebuild` 결과로 판단한다.
 - 테스트 건수는 결과 묶음에서 읽는다: `xcrun xcresulttool get test-results summary --path <xcresult>`. 매개변수 테스트는 함수 하나를 1건으로 센다.
 - `RepoSearch.xcscheme`에 들여쓰기만 바뀐 변경이 작업 트리에 반복해서 생긴다. Xcode가 프로젝트를 열어 둔 동안 다시 쓰는 것으로 보인다(원인 미확정). 커밋에 넣지 않는다. `git add -A` 대신 파일을 지정해서 스테이징한다.
