@@ -2,44 +2,41 @@
 
 세션 종료 때마다 덮어쓴다. 지난 내용은 docs/ai/ 세션 기록에 있다.
 
-갱신: 2026-12-23 (세션 10, 이슈 #9까지)
+갱신: 2026-12-23 (세션 11, 이슈 #10까지)
 
 ## 지금 상태
-- 이슈 #1 ~ #8과 #20(스텁 주입)은 끝났다(PR #12 ~ #19, #21 머지). 이슈 #9(페이징)는 브랜치 `9-paging`에 구현과 기록이 커밋되어 있다. 푸시, PR, 머지 여부는 `git status`와 `gh pr list`로 확인한다.
-- #9로 들어간 것(D-78 ~ D-80):
-  - `SearchResultsViewModel`: `loaded`에 다음 페이지 상태(`idle`, `loading`, `failed`, `finished`). `rowAppeared(_:)`, `retryNextPage()`.
-  - 기준 행은 마지막으로 붙인 항목들의 절반 지점이다(30건이면 16번째 행).
-  - 끝은 받은 건수(중복 제거 전)가 `min(전체 수, 1,000)`에 닿았을 때, 빈 페이지, 다음 페이지의 `requestRejected`다.
-  - 겹친 저장소는 `id`로 빼고, 새 항목이 없는 페이지는 바로 다음 페이지를 요청한다.
-  - `SearchResultsView`: 목록 아래에 로딩 표시나 에러 문구와 "다시 시도".
-  - Domain: `RepositorySearchPage.availableLimit`(1,000). 스텁도 이 값을 쓴다.
-  - 테스트: `SearchResultsPagingTests`.
-- 전체 테스트 179건이 iOS 26.5(iPhone 17)와 iOS 17.5(iPhone 15)에서 통과했다.
-- 사용자가 두 버전의 시뮬레이터에서 스크롤 동작을 직접 확인했다(스텁, 100건, 30건씩, 1.5초 지연).
-- 스펙의 필수 기능과 추가 기능(자동완성, 페이징)이 모두 구현됐다. 남은 이슈는 #10(UI 테스트)과 #11(마무리, 필수)이다. 순서는 #10 → #11이고, 시간이 모자라면 #10을 빼며, #11은 12-25 중에는 시작한다(D-75).
-- 머지된 브랜치 `1-project-setup` ~ `8-autocomplete`, `20-stub-injection`이 로컬과 원격에 남아 있다.
+- 이슈 #1 ~ #9와 #20은 끝났다(PR #12 ~ #19, #21, #22 머지). 이슈 #10(UI 테스트)은 브랜치 `10-ui-tests`에 구현과 기록이 커밋되어 있다. 푸시, PR, 머지 여부는 `git status`와 `gh pr list`로 확인한다.
+- #10으로 들어간 것(D-81 ~ D-84):
+  - UI 테스트 10건: `SearchScreenUITests` 6건(최근 검색어 표시와 정렬, 개별 삭제, 전체 삭제, 재실행 후 유지, 선택, 자동완성과 날짜), `SearchResultsUITests` 4건(목록과 전체 수, 웹 페이지 열기, 다음 페이지 이어 붙기, 아래쪽 로딩). 공통 부분은 `SearchUITestCase`다.
+  - 실행 인자 `-resetState YES`: 시작할 때 저장된 최근 검색어를 지운다(디버그 빌드).
+  - 접근성 식별자: `searchResults.totalCount`, `searchResults.row`, `searchResults.nextPageLoading`, `search.keywordRow`.
+  - 스텁 저장소의 웹 주소가 `https://stub.invalid/repository/<번호>`로 바뀌었다. 스텁으로 띄운 앱의 웹 페이지 화면은 실패 화면이다.
+  - 요구사항 대응표(단위 / 통합 / UI)는 세션 11 기록(`docs/ai/2026-12-23-s11-i10-ui-tests.md`)에 있다. #11의 README에 옮겨 쓸 수 있다.
+- 전체 테스트 190건이 iOS 26.5(iPhone 17)와 iOS 17.5(iPhone 15)에서 통과했다. UI 테스트가 늘어 한 번에 버전당 5 ~ 8분이 든다.
+- 스펙의 필수 기능과 추가 기능이 모두 구현됐다. 남은 이슈는 #11(마무리, 필수)뿐이다. 12-25 중에는 시작한다(D-75).
+- 머지된 브랜치 `1-project-setup` ~ `9-paging`, `20-stub-injection`이 로컬과 원격에 남아 있다.
 - 기한은 2026-12-26 10:30이다(D-24).
 
 ## 다음에 할 일
-1. #9의 PR이 머지되지 않았으면 머지 여부를 사용자에게 묻는다.
-2. #10을 할지 #11로 바로 갈지 사용자와 정한다. #10의 범위는 저장 상태 초기화 인자와 핵심 시나리오 UI 테스트(검색 → 결과 → 재실행 후 최근 검색어 유지)이고, 네트워크는 스텁 인자를 `launchArguments`로 준다.
-3. #10이나 #11에서 확인할 것:
+1. #10의 PR이 머지되지 않았으면 머지 여부를 사용자에게 묻는다.
+2. #11(마무리)의 이슈 본문을 읽고 접근 방식을 제안한다. 시작할 때 사용자에게 원문 대조를 요청한다.
+3. #11에서 확인할 것:
    - iOS 17.5의 로딩이 오래 남는 현상(`REVIEW.md` 4번).
    - 실제 API에서의 페이징. 스텁으로만 확인했다. 한도가 분당 10회라 열 페이지쯤 내려가면 아래쪽에 한도 초과가 뜨는 것이 정상이다.
    - 아래쪽 "다시 시도"를 눌렀을 때의 동작. 단위 테스트만 있다. 스텁은 같은 페이지에서 계속 실패하므로 눌러도 다시 에러가 나온다.
+   - 실제 API로 실행했을 때 웹 페이지가 열리는 것. 스텁으로는 더 볼 수 없다(D-84).
 
 ## 사용자 답을 기다리는 것
-- 머지된 브랜치 아홉 개를 지울지(세션 08, 09, 10 시작 때 물었고 답이 없었다).
-- #10을 할지 뺄지.
+- 머지된 브랜치 열 개를 지울지(세션 08부터 물었고 답이 없었다).
 
 ## 스텁으로 화면 찍기
-- 인자: `-stubSearch YES`(켜기), `-stubTotal 12`, `-stubPageSize 5`, `-stubFailPage 2`, `-stubFailure network|rateLimited|hang`, `-stubDelay 1.5`(초), `-initialQuery swift`(시작하자마자 제출). 기본값은 전체 100건, 페이지 30건이다.
+- 인자: `-stubSearch YES`(켜기), `-stubTotal 12`, `-stubPageSize 5`, `-stubFailPage 2`, `-stubFailure network|rateLimited|hang`, `-stubDelay 1.5`(초), `-initialQuery swift`(시작하자마자 제출), `-resetState YES`(저장된 최근 검색어를 지우고 시작). 기본값은 전체 100건, 페이지 30건이다.
 - 순서: 디버그 빌드 → `xcrun simctl boot <기기>` → `xcrun simctl install <기기> <RepoSearch.app>` → `xcrun simctl terminate <기기> io.github.hsyyim.RepoSearch` → `xcrun simctl launch <기기> io.github.hsyyim.RepoSearch <인자...>` → 4초 기다림 → `xcrun simctl io <기기> screenshot <저장소 밖 경로>`.
 - 앱 경로는 `xcodebuild -showBuildSettings`의 `BUILT_PRODUCTS_DIR` 아래 `RepoSearch.app`이다.
 - 기기 식별자: iPhone 17(iOS 26.5) `ED813CC4-4FAD-43B7-AFF6-59C26DC3DFEE`, iPhone 15(iOS 17.5) `2C619F29-6104-4E03-9B60-1D0266F7EFB7`.
 - `xcodebuild test`가 끝나면 시뮬레이터가 꺼진다. 테스트 뒤에 캡처하려면 `simctl boot`부터 다시 한다. `simctl bootstatus`는 꺼진 기기에서 끝없이 기다린다(세션 10에서 5분 멈췄다).
 - `-initialQuery`로 띄우면 라지 타이틀이 남는다(검색 바에 포커스가 없던 채로 최근 검색어를 누른 때와 같다). 직접 제출했을 때의 접힌 타이틀은 이 경로로 찍을 수 없다.
-- 스텁으로 실행해도 최근 검색어는 시뮬레이터에 실제로 저장된다. 웹 페이지 화면은 실제 페이지를 연다.
+- 스텁으로 실행해도 최근 검색어는 시뮬레이터에 실제로 저장된다. 지우고 시작하려면 `-resetState YES`를 준다. 웹 페이지 화면은 없는 호스트를 불러 실패 화면이 된다(D-84).
 - 조작이 필요한 확인만 임시 UI 테스트를 쓴다. 그때도 스텁 인자를 `launchArguments`로 준다.
 
 ## 주의
@@ -85,3 +82,6 @@
 - 사용자에게 시뮬레이터 실행 명령을 줄 때는 버전별 명령을 각각 통째로 준다. `boot`와 `launch`에 기기 식별자가 두 번 들어가서 한 곳만 바꾸기 쉽다(세션 10).
 - 스크롤 확인용 명령: `xcrun simctl boot <기기>; open -a Simulator; xcrun simctl launch <기기> io.github.hsyyim.RepoSearch -stubSearch YES -stubTotal 100 -stubPageSize 30 -stubDelay 1.5 -initialQuery swift`
 - 페이징은 기준 행 하나의 `onAppear`에 기댄다(D-80). 다음 페이지가 안 불러와지는 일이 보이면 그 호출이 빠졌는지부터 본다.
+- UI 테스트에서 로딩 표시가 도는 동안에는 테스트 러너가 화면이 멈추기를 기다린다. 짧은 지연 사이의 로딩은 찾지 못한다. 로딩을 확인하려면 `-stubFailure hang`으로 띄워 둔다(세션 11, D-81).
+- UI 테스트는 `SearchUITestCase`를 상속하고 `launch()`로 띄운다(스텁과 `-resetState YES`). `LazyVStack`의 화면 밖 행은 찾지 못할 수 있으므로 한 화면에 들어오는 건수(8건 이하)로 스텁을 잡는다.
+- UI 테스트 클래스 하나만 돌릴 때: 전체 테스트 명령에 `-only-testing:RepoSearchUITests/SearchResultsUITests`를 붙인다.

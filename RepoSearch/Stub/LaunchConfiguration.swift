@@ -12,11 +12,14 @@ import Foundation
 ///
 /// 인자는 `-이름 값` 형식이고 `UserDefaults`의 인자 영역으로 읽는다. 저장되지 않는다.
 /// 예: `-stubSearch YES -stubTotal 12 -stubPageSize 5 -stubFailPage 2 -stubFailure network -initialQuery swift`
+/// UI 테스트는 여기에 `-resetState YES`를 더해 저장된 최근 검색어 없이 시작한다.
 struct LaunchConfiguration: Equatable {
     /// 검색과 썸네일을 스텁으로 바꿀 때의 시나리오. `-stubSearch YES`가 없으면 `nil`이다.
     let stub: StubSearchScenario?
     /// 시작하자마자 제출할 검색어(`-initialQuery`). 조작 없이 결과 화면까지 가는 데 쓴다.
     let initialQuery: String?
+    /// 시작할 때 저장된 최근 검색어를 지울지(`-resetState YES`). UI 테스트가 빈 상태에서 시작하는 데 쓴다.
+    let resetsState: Bool
 
     init(defaults: UserDefaults) {
         if defaults.bool(forKey: "stubSearch") {
@@ -38,6 +41,7 @@ struct LaunchConfiguration: Equatable {
             stub = nil
         }
         initialQuery = defaults.string(forKey: "initialQuery")
+        resetsState = defaults.bool(forKey: "resetState")
     }
 }
 

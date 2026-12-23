@@ -54,6 +54,7 @@ struct SearchResultsView: View {
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, 12)
+                    .accessibilityIdentifier("searchResults.totalCount")
 
                 ForEach(repositories) { repository in
                     row(repository)
@@ -75,6 +76,7 @@ struct SearchResultsView: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityIdentifier("searchResults.row")
     }
 
     private func rowLabel(_ repository: Repository) -> some View {
@@ -107,6 +109,7 @@ struct SearchResultsView: View {
             ProgressView()
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 20)
+                .accessibilityIdentifier("searchResults.nextPageLoading")
         case .failed(let error):
             VStack(spacing: 12) {
                 errorText(error)

@@ -48,7 +48,8 @@ struct StubRepositorySearchService: RepositorySearchService {
                 name: "\(keyword.text)-\(number)",
                 ownerLogin: "owner\(number)",
                 avatarURL: URL(string: "https://stub.invalid/avatar/\(number)")!,
-                htmlURL: URL(string: "https://github.com/apple/swift")!
+                // 없는 호스트라 웹 페이지 화면은 실패 화면이 된다. 스텁으로 띄운 앱이 실제 페이지를 부르지 않게 한다.
+                htmlURL: URL(string: "https://stub.invalid/repository/\(number)")!
             )
         }
         return RepositorySearchPage(totalCount: scenario.total, repositories: repositories)
