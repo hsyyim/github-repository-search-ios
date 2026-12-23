@@ -2,28 +2,34 @@
 
 세션 종료 때마다 덮어쓴다. 지난 내용은 docs/ai/ 세션 기록에 있다.
 
-갱신: 2026-12-23 (세션 06)
+갱신: 2026-12-23 (세션 07)
 
 ## 지금 상태
-- 이슈 #1 ~ #4는 끝났다(PR #12 ~ #15 머지). 이슈 #5는 브랜치 `5-search-results`에 구현과 기록이 커밋되어 있다. PR과 머지 여부는 `gh pr list`로 확인한다.
-- #5로 들어간 것:
-  - Presentation: `SearchResultsViewModel`(상태 `idle`, `loading`, `loaded`, `empty`, `failed`), `SearchResultsView`, `SearchErrorMessage`.
-  - `SearchViewModel`이 `results`를 자식으로 든다. 제출과 최근 검색어 선택이 `results.search`를 부르고, 결과 상태에서 벗어나면 `results.cancel`을 부른다(D-57).
-  - `RepoSearchApp`에서 `GitHubRepositorySearchService(session: .shared)`를 조립한다.
-  - 테스트: `ControlledSearchService`(응답 시점을 테스트가 정하는 actor. `immediate`를 주면 바로 답한다), 결과 ViewModel 테스트, 에러 문구 테스트.
-- 전체 테스트 92건이 iOS 26.5(iPhone 17)와 iOS 17.5(iPhone 15)에서 통과했다.
-- 결과 행의 썸네일은 회색 원형 자리만 있다(#6). 행은 눌러도 아무 일도 없다(#7).
-- 브랜치 `3-search-screen`, `4-search-api`는 로컬과 원격에 남아 있다.
+- 이슈 #1 ~ #5는 끝났다(PR #12 ~ #16 머지). 이슈 #6은 브랜치 `6-thumbnail-loader`에 구현과 기록이 커밋되어 있다. PR과 머지 여부는 `gh pr list`로 확인한다.
+- #6으로 들어간 것:
+  - Domain: `ThumbnailService`(이미지 바이트), `ThumbnailError`.
+  - Data: `GitHubThumbnailService`. `s=120`을 붙이고 제한 시간은 10초다(D-62, D-65).
+  - Presentation: `ThumbnailLoader`(`NSCache` 200장, 실패하면 1초와 2초 뒤 다시 시도), `ThumbnailView`(`.task(id:)`로 로드, 사라지면 취소). `SearchView` → `SearchResultsView`로 로더를 넘긴다.
+  - `RepoSearchApp`에서 `ThumbnailLoader(service: GitHubThumbnailService(session: .shared))`를 조립한다.
+  - 테스트: `ControlledThumbnailService`(취소되면 `CancellationError`로 끝내고 번호를 남기는 actor), 로더 테스트, Service 테스트.
+- 전체 테스트 110건이 iOS 26.5(iPhone 17)와 iOS 17.5(iPhone 15)에서 통과했다.
+- 결과 행은 눌러도 아무 일도 없다(#7).
+- 브랜치 `3-search-screen`, `4-search-api`, `5-search-results`는 지웠는지 확인하지 않았다.
 - 기한은 2026-12-26 10:30이다(D-24).
 
 ## 다음에 할 일
-1. PR #5가 머지되지 않았으면 머지부터 확인한다.
-2. 이슈 #6(썸네일 로더)의 접근 방식 제안. `SearchResultsView`의 원형 자리(40pt)에 넣는다. 이어서 #7(저장소 WebView).
+1. #6의 PR이 머지되지 않았으면 머지부터 확인한다.
+2. 이슈 #7(저장소 WebView)의 접근 방식 제안. WKWebView 래핑, 주소는 `html_url`(D-13). `SearchResultsView`의 행을 누르면 연다.
+3. 이어서 #11(마무리)과 추가 기능 #8 ~ #10.
 
 ## 사용자 답을 기다리는 것
-- 결과 화면 요구사항 요약의 원문 대조와 예시 이미지 대조. 세션 06 시작 때 요청했지만 답을 받지 못했다. 전체 수의 위치와 문구("459,517개 저장소"), 원형 40pt 썸네일 자리가 예시와 다른지 확인이 필요하다.
+- 없다. 결과 화면의 예시 대조는 "지금 이대로"로 답을 받았다(세션 07).
 
 ## 주의
+- iOS 26.5에서 썸네일 대부분이 4초 넘게 회색 원으로 남은 일이 한 번 있었다(세션 07, 썸네일을 넣은 뒤 첫 실행). 앱을 지우고 세 번 다시 돌려도 재현되지 않았고 원인은 모른다. 실패였을 경우는 다시 시도(D-64)로, 멈춤이었을 경우는 제한 시간 10초(D-65)로 덮었다. 다시 보이면 로더와 Service에 임시 로그를 넣어 실패인지 멈춤인지부터 가른다.
+- `xcrun simctl uninstall`은 시뮬레이터가 꺼져 있으면 실패한다. 먼저 `xcrun simctl boot`를 한다. `xcodebuild test`는 기본으로 복제 기기("Clone 1 of ...")에서 돌므로, 지운 기기에서 돌리려면 `-parallel-testing-enabled NO`를 준다.
+- `StubURLProtocol`은 상태를 요청 호스트별로 나눈다(D-63). 스위트마다 다른 호스트를 쓰고 스위트 안에서는 `.serialized`다. 같은 호스트를 부르는 스위트가 둘이 되면 다시 나눠야 한다.
+- 로더 테스트의 기본 로더는 `retryDelays: []`로 다시 시도를 끈다. 다시 시도를 켠 채 실패로 답하면 다음 요청을 기다리며 테스트가 멈춘다.
 - 요청 한도는 클라이언트마다 따로 센다. 호스트의 curl, 호스트의 `URLSession`, 시뮬레이터의 앱이 각각 분당 10회를 받았다(2026-12-23 확인, 이유 미확정). 앱의 한도 초과 화면을 띄우려면 앱 안에서 같은 검색어를 11번 넘게 제출한다. 자세한 내용은 `REVIEW.md` 2번.
 - `xcodebuild test`가 빌드 뒤 테스트 러너를 띄우지 못하고 멈추면(몇 분간 로그 없음) 프로세스를 끝내고 `xcrun simctl boot <기기>`로 시뮬레이터를 직접 부팅한 뒤 다시 돌린다. 세션 06에서 세 번 겪었다.
 - 로딩과 네트워크 에러 화면은 임시 코드(응답 지연 Service, 연결되지 않는 프록시를 지정한 세션)를 `RepoSearchApp`에 잠깐 넣어 확인했다. #10에서 스텁 주입이 생기면 그것을 쓴다.
@@ -32,7 +38,6 @@
 - `SearchResultsViewModel.search`와 `retry`는 작업(`Task`)을 돌려준다. 테스트는 그 작업을 기다린다. 화면은 쓰지 않는다.
 - #9(페이징)는 `SearchResultsViewModel`에 얹는다. 지금은 1페이지만 요청하므로 `requestRejected`를 검색어 문제로 안내한다. 2페이지 이상의 해석은 #9에서 한다(D-54).
 - 이슈 #9를 시작할 때 댓글 두 개를 읽는다: 프리페치 시점 메모, 1,000건 경계 확인(34페이지가 실제로 몇 건을 돌려주는지 확인할 것).
-- `StubURLProtocol`은 상태가 타입에 하나뿐이다. 이 스텁을 쓰는 스위트는 `.serialized`로 돌리고 시작할 때 `reset()`을 부른다. 스텁을 쓰는 스위트가 둘 이상이 되면(#6 썸네일 로더) 스위트끼리는 병렬로 돌므로 요청별로 상태를 나누는 방식으로 바꿔야 한다.
 - PR #15의 CI 첫 실행이 빌드 단계에서 멈춰 30분 제한으로 취소됐다. 로그는 남지 않았다. 같은 실행을 다시 돌리니 1분 10초에 통과했고, 로컬의 같은 빌드는 39초였다. 원인은 확정하지 못했다. 다시 생기면 `gh run rerun`으로 다시 돌린다.
 - 편집기의 SourceKit 진단("No such module 'Testing'", "Cannot find type ... in scope")은 색인 문제다. `xcodebuild` 결과로 판단한다.
 - 테스트 건수는 결과 묶음에서 읽는다: `xcrun xcresulttool get test-results summary --path <xcresult>`. 매개변수 테스트는 함수 하나를 1건으로 센다.
