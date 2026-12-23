@@ -8,7 +8,7 @@
 import SwiftUI
 import WebKit
 
-/// 저장소의 웹 페이지를 보여 주는 화면. 로딩 중에는 진행 표시를, 실패하면 안내와 다시 시도를 보여 준다.
+/// 저장소의 웹 페이지를 보여 주는 화면. 로딩 중에는 위쪽에 진행률 막대를, 실패하면 안내와 다시 시도를 보여 준다.
 struct RepositoryWebView: View {
     @State private var viewModel: RepositoryWebViewModel
 
@@ -23,13 +23,16 @@ struct RepositoryWebView: View {
                 .ignoresSafeArea(edges: .bottom)
                 .opacity(viewModel.state == .failed ? 0 : 1)
 
-            switch viewModel.state {
-            case .loading:
-                ProgressView()
-            case .loaded:
-                EmptyView()
-            case .failed:
+            if viewModel.state == .failed {
                 failure
+            }
+        }
+        // 진행률 막대는 페이지를 가리지 않으므로 완료될 때까지 둔다.
+        .overlay(alignment: .top) {
+            if viewModel.state == .loading {
+                ProgressView(value: viewModel.progress)
+                    .progressViewStyle(.linear)
+                    .accessibilityLabel("페이지 불러오는 중")
             }
         }
         .navigationTitle(viewModel.title)
@@ -51,7 +54,7 @@ struct RepositoryWebView: View {
     }
 }
 
-/// `WKWebView`를 감싼다(D-13). 페이지 이동의 시작, 내용 도착, 완료, 실패를 ViewModel에 알린다.
+/// `WKWebView`를 감싼다(D-13). 페이지 이동의 시작, 진행률, 완료, 실패를 ViewModel에 알린다.
 private struct WebView: UIViewRepresentable {
     /// 불러올 주소. 값이 바뀌면 SwiftUI가 `updateUIView`를 부른다.
     let load: RepositoryWebViewModel.Load
@@ -64,6 +67,7 @@ private struct WebView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let webView = WKWebView()
         webView.navigationDelegate = context.coordinator
+        context.coordinator.observeProgress(of: webView)
         return webView
     }
 
@@ -76,10 +80,22 @@ private struct WebView: UIViewRepresentable {
 
     final class Coordinator: NSObject, WKNavigationDelegate {
         var loadedNumber: Int?
+        private var progressObservation: NSKeyValueObservation?
         private let viewModel: RepositoryWebViewModel
 
         init(viewModel: RepositoryWebViewModel) {
             self.viewModel = viewModel
+        }
+
+        func observeProgress(of webView: WKWebView) {
+            let viewModel = viewModel
+            progressObservation = webView.observe(\.estimatedProgress, options: [.new]) { _, change in
+                guard let value = change.newValue else { return }
+                // 웹 뷰는 이 값을 메인 스레드에서 바꾼다.
+                MainActor.assumeIsolated {
+                    viewModel.didChangeProgress(value)
+                }
+            }
         }
 
         func webView(
@@ -103,10 +119,6 @@ private struct WebView: UIViewRepresentable {
 
         func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
             viewModel.didStart()
-        }
-
-        func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
-            viewModel.didCommit()
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {

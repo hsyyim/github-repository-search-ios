@@ -27,6 +27,8 @@ final class RepositoryWebViewModel {
 
     let title: String
     private(set) var state: State = .loading
+    /// 로딩 중인 페이지의 진행률(0 ~ 1). 로딩 상태일 때만 화면에 쓴다.
+    private(set) var progress: Double = 0
     private(set) var load: Load
 
     private let repositoryURL: URL
@@ -41,13 +43,13 @@ final class RepositoryWebViewModel {
 
     /// 페이지 이동이 시작됐다. 페이지 안의 링크로 이동할 때도 불린다.
     func didStart() {
+        progress = 0
         state = .loading
     }
 
-    /// 페이지 내용이 도착하기 시작했다. 이때부터 페이지가 그려지므로 로딩을 끝낸다.
-    /// 완료까지 기다리면 그려진 페이지 위에 진행 표시가 몇 초씩 남는다.
-    func didCommit() {
-        state = .loaded
+    /// 웹 뷰가 추정한 진행률이 바뀌었다.
+    func didChangeProgress(_ value: Double) {
+        progress = min(max(value, 0), 1)
     }
 
     func didFinish() {
@@ -75,6 +77,7 @@ final class RepositoryWebViewModel {
         guard state == .failed else { return }
         load = Load(number: load.number + 1, url: failedURL ?? repositoryURL)
         failedURL = nil
+        progress = 0
         state = .loading
     }
 }

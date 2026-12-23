@@ -38,29 +38,48 @@ struct RepositoryWebViewModelTests {
         let viewModel = makeViewModel()
 
         #expect(viewModel.state == .loading)
+        #expect(viewModel.progress == 0)
         #expect(viewModel.load == .init(number: 0, url: repositoryURL))
         #expect(viewModel.title == "swift")
     }
 
-    @Test("페이지 내용이 도착하기 시작하면 로딩을 끝낸다")
-    func commits() {
+    @Test("진행률을 받아 두고, 0과 1 사이로 맞춘다", arguments: [(0.4, 0.4), (-0.5, 0.0), (1.5, 1.0)])
+    func progress(value: Double, expected: Double) {
         let viewModel = makeViewModel()
-
         viewModel.didStart()
-        viewModel.didCommit()
 
-        #expect(viewModel.state == .loaded)
+        viewModel.didChangeProgress(value)
+
+        #expect(viewModel.progress == expected)
+        #expect(viewModel.state == .loading)
     }
 
-    @Test("내용이 도착한 뒤에 실패해도 실패다")
-    func failsAfterCommit() {
+    @Test("진행률이 올라도 완료 전에는 로딩이다. 완료 뒤에 실패해도 실패다")
+    func loadingUntilFinished() {
         let viewModel = makeViewModel()
         viewModel.didStart()
-        viewModel.didCommit()
+        viewModel.didChangeProgress(0.9)
+        #expect(viewModel.state == .loading)
 
+        viewModel.didFinish()
         viewModel.didFail(urlError(NSURLErrorNetworkConnectionLost))
-
         #expect(viewModel.state == .failed)
+    }
+
+    @Test("새 이동과 다시 시도는 진행률을 0부터 다시 시작한다")
+    func progressResets() {
+        let viewModel = makeViewModel()
+        viewModel.didStart()
+        viewModel.didChangeProgress(0.7)
+        viewModel.didFinish()
+
+        viewModel.didStart()
+        #expect(viewModel.progress == 0)
+
+        viewModel.didChangeProgress(0.5)
+        viewModel.didFail(urlError(NSURLErrorTimedOut))
+        viewModel.retry()
+        #expect(viewModel.progress == 0)
     }
 
     @Test("페이지를 다 불러오면 완료다")
