@@ -41,7 +41,6 @@ struct SearchResultsView: View {
 
                 ForEach(repositories) { repository in
                     row(repository)
-                    Divider()
                 }
             }
             .padding(.horizontal)
