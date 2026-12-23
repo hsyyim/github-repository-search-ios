@@ -72,3 +72,4 @@ s02-i01 = docs/ai/2026-12-21-s02-i01-project-setup.md
 s03-i02 = docs/ai/2026-12-22-s03-i02-recent-searches.md
 s04-i03 = docs/ai/2026-12-22-s04-i03-search-screen.md
 s05-i04 = docs/ai/2026-12-22-s05-i04-search-api.md
+s06-i05 = docs/ai/2026-12-22-s06-i05-search-results.md
