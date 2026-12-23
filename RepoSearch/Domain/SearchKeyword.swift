@@ -25,4 +25,9 @@ struct SearchKeyword: Equatable, Sendable {
     func isSameKeyword(as other: SearchKeyword) -> Bool {
         text.caseInsensitiveCompare(other.text) == .orderedSame
     }
+
+    /// 대소문자를 무시하고 `other`가 들어 있는 첫 범위. 들어 있지 않으면 `nil`이다.
+    func range(of other: SearchKeyword) -> Range<String.Index>? {
+        text.range(of: other.text, options: .caseInsensitive)
+    }
 }

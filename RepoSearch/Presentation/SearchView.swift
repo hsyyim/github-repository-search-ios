@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-/// 검색 화면. 검색 바 아래에 최근 검색어, 입력 중 화면, 검색 결과 중 하나를 보여 준다.
+/// 검색 화면. 검색 바 아래에 최근 검색어, 자동완성, 검색 결과 중 하나를 보여 준다.
 struct SearchView: View {
     @Bindable var viewModel: SearchViewModel
     let thumbnailLoader: ThumbnailLoader
@@ -50,8 +50,7 @@ struct SearchView: View {
                 recentList
             }
         case .typing:
-            // 자동완성이 들어올 자리(#8).
-            Color.clear
+            suggestionList
         case .results:
             SearchResultsView(viewModel: viewModel.results, thumbnailLoader: thumbnailLoader)
         }
@@ -73,7 +72,7 @@ struct SearchView: View {
                 .padding(.vertical, 12)
 
                 ForEach(viewModel.recentSearches.items, id: \.keyword.text) { search in
-                    row(search)
+                    row(search, title: Text(search.keyword.text), removable: true)
                     Divider()
                 }
             }
@@ -81,30 +80,79 @@ struct SearchView: View {
         }
     }
 
-    private func row(_ search: RecentSearch) -> some View {
-        HStack {
+    /// 자동완성. 입력한 글자가 들어 있는 최근 검색어를 검색 날짜와 함께 보여 준다. 없으면 비워 둔다.
+    private var suggestionList: some View {
+        ScrollView {
+            LazyVStack(spacing: 0) {
+                ForEach(viewModel.suggestions, id: \.keyword.text) { search in
+                    row(
+                        search,
+                        title: Text(highlightedTitle(of: search)),
+                        date: SearchDateText.text(for: search.searchedAt)
+                    )
+                    Divider()
+                }
+            }
+            .padding(.horizontal)
+        }
+    }
+
+    /// 최근 검색어와 자동완성이 함께 쓰는 행. 자동완성은 날짜가 있고 삭제 버튼이 없다.
+    private func row(
+        _ search: RecentSearch,
+        title: Text,
+        date: String? = nil,
+        removable: Bool = false
+    ) -> some View {
+        HStack(spacing: 0) {
             Button {
                 showResults(for: search)
             } label: {
-                Text(search.keyword.text)
-                    .lineLimit(1)
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .contentShape(Rectangle())
+                HStack(spacing: 12) {
+                    Image(systemName: "clock")
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                    title
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    if let date {
+                        Text(date)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .monospacedDigit()
+                    }
+                }
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
 
-            Button {
-                viewModel.remove(search)
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .frame(width: 44, height: 44)
-                    .contentShape(Rectangle())
+            if removable {
+                Button {
+                    viewModel.remove(search)
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("\(search.keyword.text) 삭제")
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel("\(search.keyword.text) 삭제")
         }
+    }
+
+    /// 입력한 글자와 일치하는 부분을 굵게 한 검색어.
+    private func highlightedTitle(of search: RecentSearch) -> AttributedString {
+        let text = search.keyword.text
+        var title = AttributedString(text)
+        if let typed = SearchKeyword(viewModel.query),
+           let match = search.keyword.range(of: typed),
+           let range = Range(match, in: title) {
+            title[range].font = .body.bold()
+        }
+        return title
     }
 
     private func message(_ text: String) -> some View {

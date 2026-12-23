@@ -214,3 +214,43 @@ struct RecentSearchesRestoreTests {
         #expect(RecentSearches(restoring: stored).items == stored)
     }
 }
+
+@Suite("자동완성 제안")
+struct RecentSearchesSuggestionTests {
+    /// 맨 앞부터 "Kotlin", "RxSwift", "swiftui", "Swift".
+    private func searches() throws -> RecentSearches {
+        var searches = RecentSearches()
+        for (offset, text) in ["Swift", "swiftui", "RxSwift", "Kotlin"].enumerated() {
+            searches.add(try keyword(text), at: time(TimeInterval(offset)))
+        }
+        return searches
+    }
+
+    private func texts(_ suggestions: [RecentSearch]) -> [String] {
+        suggestions.map(\.keyword.text)
+    }
+
+    @Test("입력한 글자가 들어 있는 검색어를 대소문자 무시로 고르고 목록 순서를 유지한다")
+    func matchesContaining() throws {
+        let suggestions = try searches().suggestions(matching: try keyword("SWIFT"))
+
+        #expect(texts(suggestions) == ["RxSwift", "swiftui", "Swift"])
+    }
+
+    @Test("검색 시각을 함께 돌려준다")
+    func keepsDates() throws {
+        let suggestions = try searches().suggestions(matching: try keyword("rx"))
+
+        #expect(suggestions == [RecentSearch(keyword: try keyword("RxSwift"), searchedAt: time(2))])
+    }
+
+    @Test("들어 있는 검색어가 없으면 비어 있다")
+    func matchesNothing() throws {
+        #expect(try searches().suggestions(matching: try keyword("objc")).isEmpty)
+    }
+
+    @Test("목록이 비어 있으면 비어 있다")
+    func emptySearches() throws {
+        #expect(RecentSearches().suggestions(matching: try keyword("swift")).isEmpty)
+    }
+}

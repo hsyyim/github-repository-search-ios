@@ -66,3 +66,47 @@ struct SearchKeywordTests {
         #expect(!jamo.isSameKeyword(as: syllable))
     }
 }
+
+@Suite("검색어 포함 일치")
+struct SearchKeywordRangeTests {
+    @Test("대소문자를 무시하고 들어 있는 범위를 찾는다", arguments: [
+        ("RxSwift", "swift", "Swift"),
+        ("RxSwift", "RX", "Rx"),
+        ("swift", "swift", "swift"),
+        ("swift ui kit", "ui", "ui"),
+        ("스위프트", "위프", "위프"),
+    ])
+    func findsRange(text: String, part: String, matched: String) throws {
+        let keyword = try #require(SearchKeyword(text))
+        let typed = try #require(SearchKeyword(part))
+        let range = try #require(keyword.range(of: typed))
+        #expect(keyword.text[range] == matched)
+    }
+
+    @Test("여러 번 들어 있으면 첫 범위다")
+    func findsFirstRange() throws {
+        let keyword = try #require(SearchKeyword("swift-swift"))
+        let typed = try #require(SearchKeyword("swift"))
+        let range = try #require(keyword.range(of: typed))
+        #expect(range.lowerBound == keyword.text.startIndex)
+    }
+
+    @Test("들어 있지 않으면 범위가 없다", arguments: [
+        ("swift", "swiftui"),
+        ("swift", "kotlin"),
+        ("스위프트", "슾"),
+    ])
+    func findsNothing(text: String, part: String) throws {
+        let keyword = try #require(SearchKeyword(text))
+        let typed = try #require(SearchKeyword(part))
+        #expect(keyword.range(of: typed) == nil)
+    }
+
+    @Test("풀어쓴 한글로 입력해도 찾는다")
+    func findsDecomposedHangul() throws {
+        let keyword = try #require(SearchKeyword("한글 검색"))
+        let part = try #require(SearchKeyword("한글".decomposedStringWithCanonicalMapping))
+        let range = try #require(keyword.range(of: part))
+        #expect(keyword.text[range] == "한글")
+    }
+}

@@ -5,7 +5,7 @@
 갱신: 2026-12-23 (세션 08)
 
 ## 지금 상태
-- 이슈 #1 ~ #6은 끝났다(PR #12 ~ #17 머지). 이슈 #7은 브랜치 `7-repository-webview`에 구현과 기록이 커밋되어 있다. 푸시, PR, 머지 여부는 `git status`와 `gh pr list`로 확인한다.
+- 이슈 #1 ~ #7은 끝났다(PR #12 ~ #18 머지). `main`은 PR #18의 머지 커밋(`7137724`)까지이고 열린 PR은 없다.
 - #7로 들어간 것:
   - Domain: `Repository`에 `Hashable`(D-66).
   - Presentation: `RepositoryWebViewModel`(웹 뷰 이벤트로 `loading`, `loaded`, `failed`를 정하고 진행률을 든다), `RepositoryWebView`(화면, `WKWebView` 래퍼, Coordinator). `SearchResultsView`의 행이 `Button`이 됐고 `navigationDestination(item:)`으로 푸시한다.
@@ -13,15 +13,15 @@
   - 테스트: `RepositoryWebViewModelTests`.
 - 전체 테스트 125건이 iOS 26.5(iPhone 17)와 iOS 17.5(iPhone 15)에서 통과했다.
 - 필수 기능은 #7까지다. 남은 필수 이슈는 #11(마무리)이다.
-- 머지된 브랜치 `1-project-setup` ~ `6-thumbnail-loader`가 로컬과 원격에 남아 있다.
+- 머지된 브랜치 `1-project-setup` ~ `7-repository-webview`가 로컬과 원격에 남아 있다.
+- 이 메모는 PR #18을 머지한 뒤에 한 번 더 고쳤다. 그 변경이 커밋됐는지는 `git status`로 확인한다.
 - 기한은 2026-12-26 10:30이다(D-24).
 
 ## 다음에 할 일
-1. #7의 PR이 없으면 푸시하고 PR을 만든다. PR 본문의 테스트 칸에 위 결과를 적는다. 머지는 사용자가 정한다.
-2. 추가 기능 #8(자동완성), #9(페이징), #10(UI 테스트와 스텁 주입)과 #11(마무리)의 순서를 사용자와 정한다.
+1. 추가 기능 #8(자동완성), #9(페이징), #10(UI 테스트와 스텁 주입)과 #11(마무리)의 순서를 사용자와 정한다.
 
 ## 사용자 답을 기다리는 것
-- 머지된 브랜치 여섯 개를 지울지(세션 08 시작 때 물었고 답이 없었다).
+- 머지된 브랜치 일곱 개를 지울지(세션 08 시작 때 물었고 답이 없었다).
 - #7의 스펙 원문 대조. 요청했지만 답 없이 진행했다. 원문에 WebView에 대한 요구가 더 있으면 알려 달라고 한다.
 
 ## 주의
