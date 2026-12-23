@@ -2,31 +2,47 @@
 
 세션 종료 때마다 덮어쓴다. 지난 내용은 docs/ai/ 세션 기록에 있다.
 
-갱신: 2026-12-23 (세션 09)
+갱신: 2026-12-23 (세션 10)
 
 ## 지금 상태
-- 이슈 #1 ~ #7은 끝났다(PR #12 ~ #18 머지). 이슈 #8(자동완성)은 브랜치 `8-autocomplete`에 구현과 기록이 커밋되어 있다. 푸시, PR, 머지 여부는 `git status`와 `gh pr list`로 확인한다.
-- #8로 들어간 것:
-  - Domain: `SearchKeyword.range(of:)`, `RecentSearches.suggestions(matching:)`(D-71).
-  - Presentation: `SearchViewModel.suggestions`, `SearchDateText`(`MM. dd.`, D-72). `SearchView`의 최근 검색어와 자동완성이 같은 행을 쓴다(시계 아이콘, 자동완성은 날짜가 있고 삭제 버튼이 없다, 일치 글자 굵게, D-73).
-  - iOS 26 미만에서 항목을 누르면 키보드를 내린다(D-74).
-  - 테스트: `SearchKeywordRangeTests`, `RecentSearchesSuggestionTests`, `SearchDateTextTests`, `SearchViewModelTests`의 자동완성 묶음.
-- 전체 테스트 139건이 iOS 26.5(iPhone 17)와 iOS 17.5(iPhone 15)에서 통과했다.
-- 필수 기능은 #7까지다. 남은 이슈는 #9(페이징), #10(UI 테스트와 스텁 주입), #11(마무리, 필수)이다.
-- 머지된 브랜치 `1-project-setup` ~ `7-repository-webview`가 로컬과 원격에 남아 있다.
+- 이슈 #1 ~ #8은 끝났다(PR #12 ~ #19 머지). 이슈 #20(스텁 주입)은 브랜치 `20-stub-injection`에 구현과 기록이 커밋되어 있다. 푸시, PR, 머지 여부는 `git status`와 `gh pr list`로 확인한다.
+- #20으로 들어간 것(D-75 ~ D-77):
+  - `RepoSearch/Stub/`: `LaunchConfiguration`(실행 인자 해석), `StubRepositorySearchService`, `StubThumbnailService`. 전부 `#if DEBUG`다.
+  - `RepoSearchApp`이 `init`에서 조립하고, 인자에 따라 실제 구현이나 스텁을 고른다.
+  - 테스트: `StubRepositorySearchServiceTests`, `LaunchConfigurationTests`.
+- 전체 테스트 155건이 iOS 26.5(iPhone 17)와 iOS 17.5(iPhone 15)에서 통과했다.
+- 이슈를 고쳤다: #10은 "UI 테스트"(스텁 주입 제외), #9는 확정한 범위와 완료 조건.
+- #9(페이징)의 설계는 정해졌고 구현은 시작하지 않았다(D-78, D-79).
+- 남은 이슈는 #9(페이징), #10(UI 테스트), #11(마무리, 필수)이다. 순서는 #9 → #10 → #11로 확정됐다(D-75). 시간이 모자라면 #10을 빼고, #11은 12-25 중에는 시작한다.
+- 머지된 브랜치 `1-project-setup` ~ `8-autocomplete`가 로컬과 원격에 남아 있다.
 - 기한은 2026-12-26 10:30이다(D-24).
 
 ## 다음에 할 일
-1. #8의 PR이 없으면 푸시하고 PR을 만든다. 머지는 사용자가 정한다.
-2. 순서는 #9 → #10 → #11을 제안했다(세션 09). 사용자가 확정하지는 않았다. 시간이 모자라면 #10을 빼고 #11로 간다. #11은 12-25 중에는 시작한다.
+1. #20의 PR이 머지되지 않았으면 머지 여부를 사용자에게 묻는다.
+2. #9를 시작한다. 접근 방식은 세션 10에서 승인됐다(세션 기록 s10-i20의 1절, D-78, D-79). 다시 제안하지 않고 브랜치를 만들기 전에 요약만 확인한다.
+   - `SearchResultsViewModel`: `loaded`에 다음 페이지 상태(대기, 로딩, 실패, 끝)를 더한다. View는 행이 나타날 때 알리기만 한다.
+   - 받은 건수(중복 제거 전)와 목록을 따로 센다. 종료는 `받은 건수 < min(total_count, 1,000)`이 아닐 때, 빈 페이지, 2페이지 이상의 `requestRejected`다.
+   - 1,000건 상수는 Domain에 둔다. 스텁의 `availableLimit`도 그 상수를 쓰게 바꾼다.
+   - 화면 확인은 스텁과 `simctl` 캡처로 한다(아래 "스텁으로 화면 찍기"). 머지 전에 사용자가 시뮬레이터에서 스크롤을 직접 확인한다.
 3. #10이나 #11에서 iOS 17.5의 로딩이 오래 남는 현상을 확인한다(`REVIEW.md` 4번).
 
 ## 사용자 답을 기다리는 것
-- 머지된 브랜치 일곱 개를 지울지(세션 08, 09 시작 때 물었고 답이 없었다).
-- #9, #10, #11의 순서 확정.
+- 머지된 브랜치 여덟 개를 지울지(세션 08, 09, 10 시작 때 물었고 답이 없었다).
+- 프리페치 표현의 원문 대조. 사용자가 "페이지 절반 지점"으로 확정했으므로 따로 묻지 않아도 된다. 원문을 다시 볼 일이 있을 때만 확인한다.
+
+## 스텁으로 화면 찍기
+- 인자: `-stubSearch YES`(켜기), `-stubTotal 12`, `-stubPageSize 5`, `-stubFailPage 2`, `-stubFailure network|rateLimited|hang`, `-stubDelay 1.5`(초), `-initialQuery swift`(시작하자마자 제출). 기본값은 전체 100건, 페이지 30건이다.
+- 순서: 디버그 빌드 → `xcrun simctl boot <기기>` → `xcrun simctl install <기기> <RepoSearch.app>` → `xcrun simctl terminate <기기> io.github.hsyyim.RepoSearch` → `xcrun simctl launch <기기> io.github.hsyyim.RepoSearch <인자...>` → 4초 기다림 → `xcrun simctl io <기기> screenshot <저장소 밖 경로>`.
+- 앱 경로는 `xcodebuild -showBuildSettings`의 `BUILT_PRODUCTS_DIR` 아래 `RepoSearch.app`이다.
+- 기기 식별자: iPhone 17(iOS 26.5) `ED813CC4-4FAD-43B7-AFF6-59C26DC3DFEE`, iPhone 15(iOS 17.5) `2C619F29-6104-4E03-9B60-1D0266F7EFB7`.
+- `xcodebuild test`가 끝나면 시뮬레이터가 꺼진다. 테스트 뒤에 캡처하려면 `simctl boot`부터 다시 한다. `simctl bootstatus`는 꺼진 기기에서 끝없이 기다린다(세션 10에서 5분 멈췄다).
+- 페이지를 5건으로 주면 목록의 끝이 스크롤 없이 첫 화면에 나온다. #9의 아래쪽 로딩은 `-stubFailPage 2 -stubFailure hang`, 아래쪽 에러는 `-stubFailure network`로 띄운다.
+- `-initialQuery`로 띄우면 라지 타이틀이 남는다(검색 바에 포커스가 없던 채로 최근 검색어를 누른 때와 같다). 직접 제출했을 때의 접힌 타이틀은 이 경로로 찍을 수 없다.
+- 스텁으로 실행해도 최근 검색어는 시뮬레이터에 실제로 저장된다. 웹 페이지 화면은 실제 페이지를 연다.
+- 조작이 필요한 확인만 임시 UI 테스트를 쓴다. 그때도 스텁 인자를 `launchArguments`로 준다.
 
 ## 주의
-- 스펙 원문 대조는 세션 09에서 했다. 필수 항목과 자동완성은 요약과 같고, #7(WebView)에 추가 요구는 없다. 프리페치 1줄의 표현은 #9를 시작할 때 사용자에게 다시 확인한다. 하위 에이전트로 과제 페이지를 읽으면 영어로 풀어 쓴 보고가 와서 표현의 뉘앙스는 확인되지 않는다.
+- 스펙 원문 대조는 세션 09에서 했다. 필수 항목과 자동완성은 요약과 같고, #7(WebView)에 추가 요구는 없다. 프리페치 시점은 사용자가 "마지막 페이지의 절반 지점"으로 정했다(D-78). 하위 에이전트로 과제 페이지를 읽으면 영어로 풀어 쓴 보고가 와서 표현의 뉘앙스는 확인되지 않는다.
 - iOS 17.5에서만, 앱을 띄운 뒤 네 번째 검색이 4 ~ 5초 뒤에도 로딩에 머문 일이 두 번 있었다(세션 09, 실제 API). 원인은 모른다. `REVIEW.md` 4번.
 - 임시 UI 테스트에서 검색 바를 비울 때는 검색 바를 누르고 삭제 키를 글자 수만큼 보낸다. 키보드가 떠 있는지는 `app.keyboards.count`로 본다.
 - Swift Testing에서 `#require` 안에 `#require`를 넣으면 빌드가 실패한다("recursive expansion of macro"). 변수로 풀어 쓴다.
@@ -41,12 +57,10 @@
 - 로더 테스트의 기본 로더는 `retryDelays: []`로 다시 시도를 끈다. 다시 시도를 켠 채 실패로 답하면 다음 요청을 기다리며 테스트가 멈춘다.
 - 요청 한도는 클라이언트마다 따로 센다. 호스트의 curl, 호스트의 `URLSession`, 시뮬레이터의 앱이 각각 분당 10회를 받았다(2026-12-23 확인, 이유 미확정). 앱의 한도 초과 화면을 띄우려면 앱 안에서 같은 검색어를 11번 넘게 제출한다. 자세한 내용은 `REVIEW.md` 2번.
 - `xcodebuild test`가 빌드 뒤 테스트 러너를 띄우지 못하고 멈추면(몇 분간 로그 없음) 프로세스를 끝내고 `xcrun simctl boot <기기>`로 시뮬레이터를 직접 부팅한 뒤 다시 돌린다. 세션 06에서 세 번 겪었다.
-- 로딩과 네트워크 에러 화면은 임시 코드(응답 지연 Service, 연결되지 않는 프록시를 지정한 세션)를 `RepoSearchApp`에 잠깐 넣어 확인했다. #10에서 스텁 주입이 생기면 그것을 쓴다.
 - iOS 17.5에서 한도 만료 직후 "다시 시도"가 결과를 내지 못한 적이 한 번 있다. 재현되지 않았고 원인은 모른다(`REVIEW.md` 2번).
 - 임시 UI 테스트를 길게 돌릴 때는 명령 제한 시간(10분)을 넘지 않게 버전별로 나눠 실행한다.
 - `SearchResultsViewModel.search`와 `retry`는 작업(`Task`)을 돌려준다. 테스트는 그 작업을 기다린다. 화면은 쓰지 않는다.
 - #9(페이징)는 `SearchResultsViewModel`에 얹는다. 지금은 1페이지만 요청하므로 `requestRejected`를 검색어 문제로 안내한다. 2페이지 이상의 해석은 #9에서 한다(D-54).
-- 이슈 #9를 시작할 때 댓글 두 개를 읽는다: 프리페치 시점 메모, 1,000건 경계 확인(34페이지가 실제로 몇 건을 돌려주는지 확인할 것).
 - PR #15의 CI 첫 실행이 빌드 단계에서 멈춰 30분 제한으로 취소됐다. 로그는 남지 않았다. 같은 실행을 다시 돌리니 1분 10초에 통과했고, 로컬의 같은 빌드는 39초였다. 원인은 확정하지 못했다. 다시 생기면 `gh run rerun`으로 다시 돌린다.
 - 편집기의 SourceKit 진단("No such module 'Testing'", "Cannot find type ... in scope")은 색인 문제다. `xcodebuild` 결과로 판단한다.
 - 테스트 건수는 결과 묶음에서 읽는다: `xcrun xcresulttool get test-results summary --path <xcresult>`. 매개변수 테스트는 함수 하나를 1건으로 센다.
@@ -56,7 +70,6 @@
 - 최근 검색어나 자동완성 항목을 눌렀을 때 iOS 26 이상에서만 검색 상태로 바꾼다(D-50). 그 아래에서는 키보드만 내린다(D-74). 검색 바에 포커스가 없던 경우에는 타이틀이 남는 것이 의도된 동작이다.
 - 시뮬레이터에서 화면을 확인할 때는 임시 UI 테스트가 스크린샷을 저장소 밖 경로에 쓰게 하는 방법을 썼다. 임시 테스트는 커밋하지 않는다.
 - 세션 01의 요구사항 요약은 원문을 줄인 곳이 있다. 지금까지 두 곳을 찾았다: 최근 검색어 정렬(D-42로 반영), 프리페치 시점(이슈 #9 댓글에 메모). 각 이슈를 시작할 때 사용자에게 원문 대조를 요청한다. 원문은 저장소에 없고 인용도 남기지 않는다.
-- 이슈 #9에서 D-12와 범위의 "끝에 닿기 전" 표현을 다시 정한다.
 - `RecentSearchStore`는 `Sendable`이 아니다. 메인 액터의 ViewModel에서만 쓴다(D-44).
 - 10개가 찬 목록에 모든 항목보다 이른 시각으로 추가하면 저장되지 않는다(D-42의 한계).
 - `REVIEW.md`는 커밋하지 않는 개인 메모다(D-41).
