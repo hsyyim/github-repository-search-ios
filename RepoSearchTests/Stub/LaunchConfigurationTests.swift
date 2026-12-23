@@ -28,6 +28,15 @@ struct LaunchConfigurationTests {
 
         #expect(configuration.stub == nil)
         #expect(configuration.initialQuery == nil)
+        #expect(configuration.resetsState == false)
+    }
+
+    @Test("resetState를 주면 저장 상태를 지우고 시작한다. 스텁과는 따로 쓸 수 있다")
+    func resetState() {
+        let configuration = configuration(["resetState": "YES"])
+
+        #expect(configuration.resetsState)
+        #expect(configuration.stub == nil)
     }
 
     @Test("stubSearch만 주면 기본 시나리오다")

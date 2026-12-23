@@ -126,6 +126,7 @@ struct SearchView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityIdentifier("search.keywordRow")
 
             if removable {
                 Button {

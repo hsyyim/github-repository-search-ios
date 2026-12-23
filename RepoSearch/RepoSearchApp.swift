@@ -26,6 +26,10 @@ struct RepoSearchApp: App {
             thumbnailService = StubThumbnailService()
         }
         initialQuery = launch.initialQuery
+        if launch.resetsState {
+            // 인자 자체는 저장되지 않으므로, 인자 없이 다시 띄우면 그 사이에 저장한 것이 남아 있다.
+            UserDefaults.standard.removeObject(forKey: UserDefaultsRecentSearchStore.defaultKey)
+        }
         #endif
 
         let searchViewModel = SearchViewModel(
