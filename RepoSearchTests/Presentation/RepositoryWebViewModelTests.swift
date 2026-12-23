@@ -66,19 +66,25 @@ struct RepositoryWebViewModelTests {
         #expect(viewModel.state == .failed)
     }
 
-    @Test("새 이동과 다시 시도는 진행률을 0부터 다시 시작한다")
-    func progressResets() {
+    @Test("이동 시작 알림은 먼저 받은 진행률을 지우지 않는다")
+    func startKeepsProgress() {
+        let viewModel = makeViewModel()
+
+        viewModel.didChangeProgress(0.1)
+        viewModel.didStart()
+
+        #expect(viewModel.progress == 0.1)
+    }
+
+    @Test("다시 시도는 진행률을 0부터 다시 시작한다")
+    func retryResetsProgress() {
         let viewModel = makeViewModel()
         viewModel.didStart()
-        viewModel.didChangeProgress(0.7)
-        viewModel.didFinish()
-
-        viewModel.didStart()
-        #expect(viewModel.progress == 0)
-
         viewModel.didChangeProgress(0.5)
         viewModel.didFail(urlError(NSURLErrorTimedOut))
+
         viewModel.retry()
+
         #expect(viewModel.progress == 0)
     }
 

@@ -43,7 +43,7 @@ final class RepositoryWebViewModel {
 
     /// 페이지 이동이 시작됐다. 페이지 안의 링크로 이동할 때도 불린다.
     func didStart() {
-        progress = 0
+        // 진행률은 건드리지 않는다. 웹 뷰가 이 알림보다 먼저 새 이동의 진행률을 알려 준다.
         state = .loading
     }
 
