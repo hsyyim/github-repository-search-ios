@@ -2,30 +2,34 @@
 
 세션 종료 때마다 덮어쓴다. 지난 내용은 docs/ai/ 세션 기록에 있다.
 
-갱신: 2026-12-23 (세션 07)
+갱신: 2026-12-23 (세션 08)
 
 ## 지금 상태
-- 이슈 #1 ~ #5는 끝났다(PR #12 ~ #16 머지). 이슈 #6은 브랜치 `6-thumbnail-loader`에 구현과 기록이 커밋되어 있다. PR과 머지 여부는 `gh pr list`로 확인한다.
-- #6으로 들어간 것:
-  - Domain: `ThumbnailService`(이미지 바이트), `ThumbnailError`.
-  - Data: `GitHubThumbnailService`. `s=120`을 붙이고 제한 시간은 10초다(D-62, D-65).
-  - Presentation: `ThumbnailLoader`(`NSCache` 200장, 실패하면 1초와 2초 뒤 다시 시도), `ThumbnailView`(`.task(id:)`로 로드, 사라지면 취소). `SearchView` → `SearchResultsView`로 로더를 넘긴다.
-  - `RepoSearchApp`에서 `ThumbnailLoader(service: GitHubThumbnailService(session: .shared))`를 조립한다.
-  - 테스트: `ControlledThumbnailService`(취소되면 `CancellationError`로 끝내고 번호를 남기는 actor), 로더 테스트, Service 테스트.
-- 전체 테스트 110건이 iOS 26.5(iPhone 17)와 iOS 17.5(iPhone 15)에서 통과했다.
-- 결과 행은 눌러도 아무 일도 없다(#7).
-- 브랜치 `3-search-screen`, `4-search-api`, `5-search-results`는 지웠는지 확인하지 않았다.
+- 이슈 #1 ~ #6은 끝났다(PR #12 ~ #17 머지). 이슈 #7은 브랜치 `7-repository-webview`에 구현과 기록이 커밋되어 있다. 푸시, PR, 머지 여부는 `git status`와 `gh pr list`로 확인한다.
+- #7로 들어간 것:
+  - Domain: `Repository`에 `Hashable`(D-66).
+  - Presentation: `RepositoryWebViewModel`(웹 뷰 이벤트로 `loading`, `loaded`, `failed`를 정하고 진행률을 든다), `RepositoryWebView`(화면, `WKWebView` 래퍼, Coordinator). `SearchResultsView`의 행이 `Button`이 됐고 `navigationDestination(item:)`으로 푸시한다.
+  - 로딩은 제목 줄 아래 진행률 막대, 실패는 안내와 "다시 시도"다(D-68). 웹 주소가 아닌 링크는 이동하지 않고 새 창 링크는 같은 웹 뷰에서 연다(D-69).
+  - 테스트: `RepositoryWebViewModelTests`.
+- 전체 테스트 125건이 iOS 26.5(iPhone 17)와 iOS 17.5(iPhone 15)에서 통과했다.
+- 필수 기능은 #7까지다. 남은 필수 이슈는 #11(마무리)이다.
+- 머지된 브랜치 `1-project-setup` ~ `6-thumbnail-loader`가 로컬과 원격에 남아 있다.
 - 기한은 2026-12-26 10:30이다(D-24).
 
 ## 다음에 할 일
-1. #6의 PR이 머지되지 않았으면 머지부터 확인한다.
-2. 이슈 #7(저장소 WebView)의 접근 방식 제안. WKWebView 래핑, 주소는 `html_url`(D-13). `SearchResultsView`의 행을 누르면 연다.
-3. 이어서 #11(마무리)과 추가 기능 #8 ~ #10.
+1. #7의 PR이 없으면 푸시하고 PR을 만든다. PR 본문의 테스트 칸에 위 결과를 적는다. 머지는 사용자가 정한다.
+2. 추가 기능 #8(자동완성), #9(페이징), #10(UI 테스트와 스텁 주입)과 #11(마무리)의 순서를 사용자와 정한다.
 
 ## 사용자 답을 기다리는 것
-- 없다. 결과 화면의 예시 대조는 "지금 이대로"로 답을 받았다(세션 07).
+- 머지된 브랜치 여섯 개를 지울지(세션 08 시작 때 물었고 답이 없었다).
+- #7의 스펙 원문 대조. 요청했지만 답 없이 진행했다. 원문에 WebView에 대한 요구가 더 있으면 알려 달라고 한다.
 
 ## 주의
+- 확인용 임시 코드를 넣기 전에 먼저 커밋한다. 되돌릴 때는 `git restore`와 파일 삭제를 쓰고, 커밋 안 된 변경이 있는 파일에는 쓰지 않는다(D-70, `CLAUDE.md`).
+- 웹 페이지의 실패 화면을 띄우려면 임시 주소로 `https://nonexistent.invalid/`를 쓴다. `https://localhost:1/`은 실패하지 않고 빈 페이지로 "완료"된다(세션 08).
+- 임시 UI 테스트에서 화면 밖의 요소를 누르면 테스트가 스크롤을 움직인다. 스크롤 위치를 확인할 때는 보이는 요소를 누른다.
+- 웹 페이지 화면에서 확인하지 못한 것(D-68, D-69): 맨 처음 실행에서 8초 뒤에도 페이지가 비어 있던 일(재현 안 됨), iOS 26.5의 흰 화면 구간이 실제 기기에서도 생기는지, `mailto:`와 새 창 링크의 실제 동작, `didStart` 수정 뒤의 스크린샷.
+- 테스트가 끝나면 시뮬레이터가 꺼져서 `xcrun simctl spawn ... log show`로 앱 로그를 읽지 못했다. 이벤트 기록을 임시로 화면에 띄워 테스트가 읽게 했다.
 - iOS 26.5에서 썸네일 대부분이 4초 넘게 회색 원으로 남은 일이 한 번 있었다(세션 07, 썸네일을 넣은 뒤 첫 실행). 앱을 지우고 세 번 다시 돌려도 재현되지 않았고 원인은 모른다. 실패였을 경우는 다시 시도(D-64)로, 멈춤이었을 경우는 제한 시간 10초(D-65)로 덮었다. 다시 보이면 로더와 Service에 임시 로그를 넣어 실패인지 멈춤인지부터 가른다.
 - `xcrun simctl uninstall`은 시뮬레이터가 꺼져 있으면 실패한다. 먼저 `xcrun simctl boot`를 한다. `xcodebuild test`는 기본으로 복제 기기("Clone 1 of ...")에서 돌므로, 지운 기기에서 돌리려면 `-parallel-testing-enabled NO`를 준다.
 - `StubURLProtocol`은 상태를 요청 호스트별로 나눈다(D-63). 스위트마다 다른 호스트를 쓰고 스위트 안에서는 `.serialized`다. 같은 호스트를 부르는 스위트가 둘이 되면 다시 나눠야 한다.
