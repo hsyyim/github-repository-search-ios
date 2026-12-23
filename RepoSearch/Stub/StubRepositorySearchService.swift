@@ -12,9 +12,6 @@ import Foundation
 ///
 /// 화면 확인과 UI 테스트에 쓴다. 실제 Service(주소 조립, 디코딩, 헤더 해석)는 지나가지 않는다.
 struct StubRepositorySearchService: RepositorySearchService {
-    /// 실제 API가 내주는 건수의 상한. 이 뒤에서 시작하는 페이지는 실제 API처럼 거절한다.
-    static let availableLimit = 1_000
-
     let scenario: StubSearchScenario
     var now: @Sendable () -> Date = { Date() }
 
@@ -39,7 +36,8 @@ struct StubRepositorySearchService: RepositorySearchService {
         }
 
         let start = (max(1, page) - 1) * scenario.pageSize
-        guard start < Self.availableLimit else {
+        // 상한 뒤에서 시작하는 페이지는 실제 API처럼 거절한다.
+        guard start < RepositorySearchPage.availableLimit else {
             throw RepositorySearchError.requestRejected
         }
         let count = max(0, min(scenario.pageSize, scenario.total - start))

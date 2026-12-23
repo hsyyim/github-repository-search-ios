@@ -24,4 +24,8 @@ struct RepositorySearchPage: Equatable, Sendable {
     /// 화면 표시에만 쓰고, 다음 페이지가 있는지는 이 값으로 판단하지 않는다.
     let totalCount: Int
     let repositories: [Repository]
+
+    /// API가 내주는 결과의 상한. 전체 수가 이보다 커도 이 건수를 넘겨 받은 뒤에는 다음 페이지가 없다.
+    /// 상한에 걸친 페이지는 통째로 오므로 실제로 받는 건수는 이보다 조금 많을 수 있다.
+    static let availableLimit = 1_000
 }
