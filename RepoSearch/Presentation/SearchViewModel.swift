@@ -25,13 +25,17 @@ final class SearchViewModel {
     /// 검색 바에 보이는 글자. 제출한 뒤에 글자가 바뀌면 결과 상태에서 벗어난다.
     var query = "" {
         didSet {
-            if query != submitted?.text {
-                submitted = nil
+            if let submitted, query != submitted.text {
+                self.submitted = nil
+                results.cancel()
             }
         }
     }
 
     private(set) var recentSearches: RecentSearches
+
+    /// 검색 결과의 상태. 제출하면 검색을 시작하고, 결과 상태에서 벗어나면 그만둔다.
+    let results: SearchResultsViewModel
 
     var phase: Phase {
         if let submitted {
@@ -50,8 +54,13 @@ final class SearchViewModel {
         category: "SearchViewModel"
     )
 
-    init(store: any RecentSearchStore, now: @escaping () -> Date = Date.init) {
+    init(
+        store: any RecentSearchStore,
+        searchService: any RepositorySearchService,
+        now: @escaping () -> Date = Date.init
+    ) {
         self.store = store
+        results = SearchResultsViewModel(service: searchService)
         self.now = now
         do {
             recentSearches = try store.load()
@@ -88,6 +97,7 @@ final class SearchViewModel {
         // query의 didSet이 submitted를 지우지 않도록 먼저 넣는다.
         submitted = keyword
         query = keyword.text
+        results.search(keyword)
     }
 
     /// 저장에 실패해도 화면은 메모리의 목록으로 계속 동작한다.
