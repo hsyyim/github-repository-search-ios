@@ -63,6 +63,8 @@ struct RepositoryWebView: View {
     private func noticeBanner(_ notice: RepositoryWebViewModel.Notice) -> some View {
         Text(notice.text)
             .font(.subheadline)
+            .lineLimit(1)
+            .dynamicTypeSize(...Self.noticeMaximumTypeSize)
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
             .background(.regularMaterial, in: Capsule())
@@ -76,6 +78,9 @@ struct RepositoryWebView: View {
     }
 
     private static let noticeDuration: Duration = .seconds(3)
+
+    /// 안내의 글자 크기 상한. 더 커지면 두 줄이 되어 캡슐 모양의 배경이 덩어리처럼 보인다.
+    private static let noticeMaximumTypeSize: DynamicTypeSize = .accessibility1
 
     private var failure: some View {
         VStack(spacing: 16) {
