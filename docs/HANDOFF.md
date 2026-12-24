@@ -2,51 +2,47 @@
 
 세션 종료 때마다 덮어쓴다. 지난 내용은 docs/ai/ 세션 기록에 있다.
 
-갱신: 2026-12-25 (세션 12, 이슈 #11 진행 중)
+갱신: 2026-12-25 (세션 13, 이슈 #11 진행 중)
 
 ## 지금 상태
 - 기한은 2026-12-26 10:30이다(D-24).
-- 열린 이슈는 #11(마무리) 하나다. 브랜치 `11-wrap-up`은 로컬에만 있고 푸시하지 않았다. `main`(PR #27까지 머지)을 합쳐 두었다. 세션 12의 종료 기록(이 파일, 세션 기록, D-94)이 커밋됐는지는 `git status`로 확인한다.
-- 세션 12에서 머지된 것: #24(PR #25, 스크롤 없이 다음 페이지를 요청하던 문제), #26(PR #27, 웹 페이지 화면의 뒤로/앞으로 버튼과 뜬 뒤의 이동 실패 안내).
-- `11-wrap-up`에 들어 있는 것:
-  - 검색 요청 제한 시간 15초(D-87), 큰 글자 크기 대응(D-88, D-89), 스텁 인자 `-initialText`(D-90).
-  - 독립 검토 뒤의 작은 수정: 검색 바 자동 수정 끄기, UI 테스트 도우미의 포커스 대기, 테스트 스위트 제한 시간, 썸네일 미리 디코딩, 확인 전용 분기를 `#if DEBUG` 안으로, 머리말 접근성 제목 표시, 주석과 문구.
-  - README와 AI 활용 요약(`docs/ai/README.md`) 초안. README는 보완 전이다.
-  - 페이지 크기는 측정 뒤 30을 유지하기로 했다(D-94). PR은 없다.
-- 전체 테스트: 작은 수정까지(커밋 `a639082`) 두 버전 196건 통과. 그 뒤 `main`(#26)을 합친 상태는 빌드만 확인했고 전체 테스트를 돌리지 않았다. 합치면 208건(함수 수)일 것으로 본다(196 + #26의 12).
-- 독립 검토의 결과와 처리 현황은 세션 12의 #11 기록 4절 표에 있다.
+- 열린 이슈는 #11(마무리) 하나다. 브랜치 `11-wrap-up`은 로컬에만 있고 푸시하지 않았다. PR은 없다.
+- 세션 13에서 한 것(모두 `11-wrap-up`):
+  - 전체 테스트 명령에 `-parallel-testing-enabled NO`, UI 테스트 도우미의 30초 대기(D-95, 커밋 `50da810`).
+  - 웹 페이지의 이동 실패 안내에 글자 크기 상한(D-96, 커밋 `5bc1928`).
+  - README 보완(스크린샷 4장, 스텁 인자 표, 먼저 볼 파일, 주요 결정 여섯 줄, 요구사항 대응의 "스펙 밖" 11줄. "범위에서 뺀 것"과 "알려진 한계" 절은 사용자 지시로 뺐다), 결정 기록의 번호 앵커, AI 활용 요약의 독립 검토 절(커밋 `671ab8a`, `71a0a6e`).
+  - 사용자가 쓴 프로젝트 리뷰 두 편(`docs/review-*.html`)을 README와 AI 활용 요약의 앞에서 링크했다.
+  - 확인: 다크 모드와 큰 글자 크기(두 버전), 접근성 트리, 실제 API의 아래쪽 "다시 시도"(두 버전), 스텁 1,000건 메모리(iOS 26.5). 결과는 세션 13 기록 3절.
+- 전체 테스트: 커밋 `671ab8a`에서 두 버전 208건 통과. 그 뒤로는 문서만 바뀌었다.
+- 세션 13의 종료 기록(이 파일, 세션 기록, 리뷰 HTML의 "초안" 표시 삭제)이 커밋됐는지는 `git status`로 확인한다.
 
 ## 다음에 할 일 (#11, 순서대로)
-1. UI 테스트 도우미 보강: `launch()` 뒤에 첫 화면(검색 바)이 준비될 때까지 넉넉히(30초쯤) 기다린다. iOS 26.5 전체 실행에서 `SearchScreenUITests.testRemovingOneRecentSearchKeepsTheOthers`가 두 번 실패했다(한 번은 포커스 전 입력, 한 번은 테스트 러너 초기화 시간 초과). 두 번 모두 복제 시뮬레이터에서 처음 도는 UI 테스트였고 다시 돌리면 통과했다.
-2. 확인:
-   - 실제 API에서 아래쪽 "다시 시도"를 눌러 본다(같은 검색어를 11번 넘게 제출해 한도를 넘긴다).
-   - 스텁 `-stubTotal 1000`으로 끝까지 내려 메모리를 잰다. 프레임 수치는 시뮬레이터라 참고용이다.
-   - 접근성 트리의 이름과 순서를 뽑아 본다. 시뮬레이터에서는 VoiceOver를 켜서 조작할 수 없다.
-   - 다크 모드와 큰 글자 크기를 두 버전에서 다시 찍는다. 웹 페이지 화면의 새 버튼과 안내를 포함한다(#26에서는 기본 모양만 봤다). 썸네일 56pt는 iOS 26.5에서 아직 찍지 않았다.
-3. README 보완(독립 검토의 지적): 스크린샷(스텁으로 찍은 것. 과제의 예시 이미지는 쓰지 않는다), 길이 줄이기(주요 결정과 알려진 한계의 겹침), 스텁 인자 표, "검색과 결과를 한 화면에서 전환"을 첫 문단으로, Xcode 버전, 테스트 건수가 함수 수라는 설명, 먼저 볼 파일 안내. #26으로 바뀐 것도 반영한다: "범위에서 뺀 것"의 뒤로/앞으로 버튼 항목, "알려진 한계"의 `mailto:`와 새 창 링크 미확인, 테스트 건수.
-4. 결정 기록에 번호별 앵커를 달아 README의 D-번호 링크가 그 줄로 가게 한다. 지금은 모두 문서 맨 위로 간다.
-5. AI 활용 요약: 독립 검토 과정을 더한다. 세션 목록에 #26 줄을 더한다. "작성자가 코드를 어떻게 리뷰했는지"는 사용자가 직접 쓴다(전체 완료 뒤에 리뷰를 남기겠다고 했다).
-6. 두 버전 전체 테스트 → 종료 루틴 → 사용자 승인 후 푸시와 PR → 사용자의 직접 리뷰 반영 → 머지.
-7. `main`을 새로 클론해 빌드와 전체 테스트. 저장소 공개 상태, 이슈와 PR 상태, 보드 정리.
-
-밀리면 버리는 순서(Claude 제안, 사용자가 답하지 않았다): 1,000건 측정 → 접근성 트리 확인. 3, 4, 6, 7은 남긴다.
+1. 종료 기록 커밋 → 사용자 승인 후 푸시와 PR. PR 본문의 테스트 칸에는 위 결과(명령, 환경, 208건, 통과)를 적는다.
+2. 푸시 뒤 GitHub에서 확인: README의 D-번호 링크가 결정 기록의 그 줄로 가는지, 스크린샷이 보이는지.
+3. 사용자의 직접 리뷰 반영 → 머지. 머지 뒤 README의 미리보기 링크(`htmlpreview.github.io`)가 열리는지 본다.
+4. `main`을 새로 클론해 빌드와 전체 테스트. 저장소 공개 상태, 이슈와 PR 상태, 보드 정리. 머지된 브랜치 삭제(사용자가 프로젝트 마무리 때 하기로 했다).
 
 ## 사용자 답을 기다리는 것
-- 세션 12 종료 기록의 커밋 여부(종료 때 물었다).
-- 머지된 브랜치를 지울지: `1-project-setup` ~ `10-ui-tests`, `20-stub-injection`, `24-premature-next-page`, `26-web-navigation`(열세 개, 로컬과 원격). 세션 08부터 물었고 답이 없었다.
-- 실제 기기 확인과 VoiceOver 조작은 사용자가 직접 한다. 결과를 받으면 README의 "확인하지 않은 것"을 고친다.
-- AI 활용 요약에 넣을 작성자의 리뷰 방식.
+- README의 미리보기 링크가 외부 서비스(`htmlpreview.github.io`)를 거친다. 그대로 둘지 묻고 답을 받지 못했다.
+- "알려진 한계"를 빼면서 "확인하지 않은 것"(실제 기기, VoiceOver 조작, iOS 18.1 이상 18.x)이 한곳에 모여 있지 않다. 한 줄로 남길지 묻고 답을 받지 못했다.
+- 웹 페이지 스크린샷(`docs/images/web.png`)은 실제 GitHub 페이지라 커밋 작성자 한 명의 아이디와 작은 아바타가 보인다. 잘라 낼지 묻고 답을 받지 못했다.
+- 실제 기기 확인과 VoiceOver 조작은 사용자가 직접 한다.
+- AI 활용 요약에 넣을 작성자의 리뷰 방식. 사용자가 쓴 리뷰 HTML 두 편이 이를 대신하는지 확인한다.
 - 제출 방법은 메일 회신과 과제 양식(저장소 링크 한 칸) 두 가지가 있다. 어느 쪽으로 낼지는 사용자가 정한다.
 
 ## 이번 세션에서 알게 된 것
-- 검색 바의 자동 수정은 UI 테스트의 `typeText`와 하드웨어 키보드로는 보이지 않는다. 화면 키보드의 키를 하나씩 눌러야 재현된다. 앱 언어가 한국어라 시뮬레이터에서는 한글 키보드가 먼저 뜬다. 영문 키를 누르려면 `xcrun simctl spawn <기기> defaults write -g AppleKeyboards -array "en_US@sw=QWERTY;hw=Automatic"`로 잠시 영문만 남기고 시뮬레이터를 껐다 켠 뒤, 끝나면 `"en_US@sw=QWERTY;hw=Automatic" "ko_KR@sw=Korean;hw=Automatic" "emoji@sw=Emoji"`로 되돌린다. 지금은 두 기기 모두 되돌려 둔 상태다.
-- 임시 UI 테스트에서 화면을 파일로 남기려면 `XCUIScreen.main.screenshot().pngRepresentation`을 호스트의 절대 경로에 쓴다(시뮬레이터는 호스트 파일 시스템을 쓴다).
-- 두 버전의 전체 테스트는 한 명령에 잇지 말고 버전별로 나눠 돌린다. 한 번에 버전당 5 ~ 9분이다. 테스트 건수는 로그의 `Test case` 줄을 이름으로 묶어 센다(줄이 섞이면 한 건이 두 번 세어진다).
-- 릴리스 구성 빌드: `xcodebuild build -project RepoSearch.xcodeproj -scheme RepoSearch -configuration Release -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO`. 경고 없이 성공했다(#26을 합치기 전).
-- 독립 검토를 다시 할 때: `CLAUDE.md`가 결정 기록을 자동으로 불러와서 하위 에이전트는 결정 기록을 읽은 채로 시작한다. 완전한 블라인드가 필요하면 저장소 밖의 복사본에서 `CLAUDE.md`를 빼고 돌려야 한다.
-- 캡처할 때 앱 경로는 `xcodebuild -showBuildSettings`의 `BUILT_PRODUCTS_DIR`로 잡는다. DerivedData에 `RepoSearch-*` 폴더가 둘 있고 하나는 예전 빌드다.
-- 기기 식별자: iPhone SE 3세대(iOS 17.5, 폭 375pt) `A09CD78F-BDF3-41C0-94B3-8961D68768C0`. 좁은 화면 확인에 썼고 꺼 두었다.
-- 글자 크기와 모양 바꾸기: `xcrun simctl ui <기기> content_size <large|extra-extra-extra-large|accessibility-medium|accessibility-large|accessibility-extra-large|accessibility-extra-extra-large|accessibility-extra-extra-extra-large>`, `xcrun simctl ui <기기> appearance dark|light`. 지금은 두 기기 모두 `large`, `light`다.
+- `xcodebuild test`는 기본으로 테스트를 복제 시뮬레이터에 나눠 돌리고, 새 복제 기기에서 UI 테스트 러너가 초기화에 실패하는 일이 있다. 전체 테스트는 `-parallel-testing-enabled NO`로 돌린다(D-95). 임시 UI 테스트도 같다.
+- `xcodebuild test`가 "TEST SUCCEEDED"로 끝나도 실행 건수가 0일 수 있다(테스트 파일을 고친 직후). `Executed N tests` 줄을 같이 본다.
+- 실제 API의 한도 초과를 임시 UI 테스트로 띄우는 법: `-initialQuery swift`로 앱을 열 번 띄운다(아홉 번은 띄운 뒤 0.7초만 기다린다. 한 번에 약 6초). 열 번째에서 결과를 기다린 뒤 빠르게 한두 번 내리면 11번째 요청이 403이 된다. 띄울 때마다 결과를 기다리면 63초가 걸려 한도 창이 넘어간다.
+- 앱의 메모리는 호스트에서 잰다: `pgrep -f "RepoSearch.app/RepoSearch"`로 프로세스를 찾고 `footprint <pid>`의 `phys_footprint` 줄을 읽는다.
+- 접근성 트리는 임시 UI 테스트에서 `app.debugDescription`을 호스트의 절대 경로에 써서 뽑는다.
+- 임시 UI 테스트에서 기기를 가르려면 환경 변수 `SIMULATOR_RUNTIME_VERSION`, `SIMULATOR_DEVICE_NAME`을 읽는다.
+- 캡처 여러 장을 한 장으로 이어 붙일 도구가 없어서(PIL 없음) 스크래치 폴더에 작은 Swift 스크립트를 만들어 썼다. 재부팅하면 지워진다.
+- 검색 바의 자동 수정은 UI 테스트의 `typeText`와 하드웨어 키보드로는 보이지 않는다. 화면 키보드의 키를 하나씩 눌러야 재현된다. 영문 키보드만 남기는 명령은 세션 12의 #11 기록에 있다.
+- 릴리스 구성 빌드: `xcodebuild build -project RepoSearch.xcodeproj -scheme RepoSearch -configuration Release -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO`.
+- 독립 검토를 다시 할 때: `CLAUDE.md`가 결정 기록을 자동으로 불러와서 하위 에이전트는 결정 기록을 읽은 채로 시작한다.
+- 기기 식별자: iPhone SE 3세대(iOS 17.5, 폭 375pt) `A09CD78F-BDF3-41C0-94B3-8961D68768C0`.
+- 글자 크기와 모양 바꾸기: `xcrun simctl ui <기기> content_size <large|...|accessibility-extra-extra-extra-large>`, `xcrun simctl ui <기기> appearance dark|light`. 지금은 세 기기 모두 `large`, `light`이고 꺼져 있다.
 
 ## 스텁으로 화면 찍기
 - 인자: `-stubSearch YES`(켜기), `-stubTotal 12`, `-stubPageSize 5`, `-stubFailPage 2`, `-stubFailure network|rateLimited|hang`, `-stubDelay 1.5`(초), `-initialQuery swift`(시작하자마자 제출), `-resetState YES`(저장된 최근 검색어를 지우고 시작), `-stubTotalStep 1`(페이지마다 전체 수를 1씩 늘려 답한다). `-initialText sw`(제출하지 않고 검색 바에 글자만 채운다. 자동완성 화면을 조작 없이 띄운다). 기본값은 전체 100건, 페이지 30건이다.
@@ -89,7 +85,7 @@
 - `RecentSearchStore`는 `Sendable`이 아니다. 메인 액터의 ViewModel에서만 쓴다(D-44).
 - 10개가 찬 목록에 모든 항목보다 이른 시각으로 추가하면 저장되지 않는다(D-42의 한계).
 - `REVIEW.md`는 커밋하지 않는 개인 메모다(D-41).
-- PR을 만들기 전에 iOS 26.5(iPhone 17)와 iOS 17.5(iPhone 15) 양쪽에서 로컬 전체 테스트를 돌리고 결과를 PR 본문의 테스트 칸에 적는다. 푸시 뒤에 코드를 바꾸면 다시 돌린다(D-40).
+- PR을 만들기 전에 iOS 26.5(iPhone 17)와 iOS 17.5(iPhone 15) 양쪽에서 로컬 전체 테스트를 돌리고(`-parallel-testing-enabled NO`, D-95) 결과를 PR 본문의 테스트 칸에 적는다. 푸시 뒤에 코드를 바꾸면 다시 돌린다(D-40).
 - CI 러너는 `macos-26-intel`이다.
 - 예시 이미지 2장은 작업 폴더 밖에 있다. 저장소에 넣지 않는다.
 - 프롬프트 수집 hook은 하위 에이전트의 보고 메시지도 프롬프트로 기록한다. 세션 기록으로 옮길 때 사용자 입력이 아닌 항목은 뺀다. 사용자가 `!`로 실행한 셸 명령은 로그에 없다.
