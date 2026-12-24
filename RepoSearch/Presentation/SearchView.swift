@@ -56,9 +56,9 @@ struct SearchView: View {
         }
     }
 
-    /// 머리말 줄의 글자 크기 상한. 폭 393pt 화면에서 "최근 검색"과 "전체삭제"가 잘리지 않고
-    /// 한 줄에 들어가는 가장 큰 크기다. 그 위의 크기(가장 큰 접근성 크기)에서는 제목이 잘렸다.
-    private static let headerMaximumTypeSize = DynamicTypeSize.accessibility4
+    /// 머리말 줄의 글자 크기 상한. "최근 검색"과 "전체삭제"는 접근성 4단계까지 한 줄에 들어가지만,
+    /// 결과 화면의 머리말(전체 수)과 같은 값으로 맞춘다.
+    private static let headerMaximumTypeSize = SearchResultsView.headerMaximumTypeSize
     /// 더 좁은 화면에서 상한으로도 넘칠 때 줄어드는 한도.
     private static let headerMinimumScale = 0.8
     /// 자동완성 행의 검색 날짜가 커지는 한도. 이보다 크면 검색어가 들어갈 자리가 거의 남지 않는다.

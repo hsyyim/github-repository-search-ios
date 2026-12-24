@@ -20,6 +20,10 @@ struct SearchResultsView: View {
     /// 썸네일이 커지는 한도. 이미지를 120px로 받으므로(3배율에서 40pt) 더 키우면 눈에 띄게 뭉개진다.
     private static let maximumThumbnailSize: CGFloat = 56
 
+    /// 머리말(전체 수)의 글자 크기 상한. 8자리 전체 수("88,888,888개 저장소")가 폭 375pt 화면에서도
+    /// 한 줄에 들어가는 가장 큰 크기다. 검색 화면의 "최근 검색" 머리말도 같은 값을 쓴다.
+    static let headerMaximumTypeSize = DynamicTypeSize.accessibility3
+
     private var thumbnailSize: CGFloat {
         min(scaledThumbnailSize, Self.maximumThumbnailSize)
     }
@@ -61,6 +65,10 @@ struct SearchResultsView: View {
                 Text("\(totalCount.formatted())개 저장소")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                    // 큰 글자 크기에서 두 줄로 넘어가지 않게 한 줄로 두고 크기에 상한을 둔다.
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .dynamicTypeSize(...Self.headerMaximumTypeSize)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.vertical, 12)
                     .accessibilityIdentifier("searchResults.totalCount")
