@@ -52,7 +52,8 @@ struct StubRepositorySearchService: RepositorySearchService {
                 htmlURL: URL(string: "https://stub.invalid/repository/\(number)")!
             )
         }
-        return RepositorySearchPage(totalCount: scenario.total, repositories: repositories)
+        let totalCount = scenario.total + (max(1, page) - 1) * scenario.totalStep
+        return RepositorySearchPage(totalCount: totalCount, repositories: repositories)
     }
 }
 #endif

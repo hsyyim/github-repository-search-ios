@@ -49,8 +49,9 @@ final class SearchResultsViewModel {
     @ObservationIgnored private var receivedCount = 0
     /// 목록에 있는 저장소의 식별자. 페이지 사이에 겹친 저장소를 빼는 데 쓴다.
     @ObservationIgnored private var listedIDs: Set<Repository.ID> = []
-    /// 이 행이 나타나면 다음 페이지를 요청한다. 마지막으로 붙인 항목들의 절반 지점이다(D-78).
-    @ObservationIgnored private var prefetchID: Repository.ID?
+    /// 이 행이 화면에 보이면 다음 페이지를 요청한다. 마지막으로 붙인 항목들의 절반 지점이다(D-78).
+    /// View는 이 행 하나의 위치만 지켜보고, 보이면 `rowAppeared`로 알린다.
+    private(set) var prefetchID: Repository.ID?
 
     init(service: any RepositorySearchService) {
         self.service = service
@@ -71,8 +72,9 @@ final class SearchResultsViewModel {
         return start(keyword)
     }
 
-    /// 목록의 행이 화면에 나타났다. 기준 행이고 다음 페이지가 대기 중이면 요청한다.
-    /// 요청할지는 여기서 정하고, View는 나타난 행을 알리기만 한다(D-12).
+    /// 목록의 행이 화면에 보인다. 기준 행이고 다음 페이지가 대기 중이면 요청한다.
+    /// 요청할지는 여기서 정하고, View는 보이는 행을 알리기만 한다(D-12).
+    /// 행이 만들어진 것(`onAppear`)과 보이는 것은 다르다. View는 실제로 보일 때만 부른다.
     /// - Returns: 요청을 시작했으면 그 작업. 화면은 쓰지 않는다.
     @discardableResult
     func rowAppeared(_ id: Repository.ID) -> Task<Void, Never>? {

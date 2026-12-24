@@ -28,6 +28,20 @@ struct StubRepositorySearchServiceTests {
         #expect(result.repositories.map(\.id) == expectedIDs)
     }
 
+    @Test("전체 수 증가를 주면 페이지마다 전체 수가 그만큼 늘고, 저장소는 그대로다", arguments: [
+        (1, 12), (2, 13), (3, 14),
+    ])
+    func totalStep(page: Int, expectedTotal: Int) async throws {
+        let service = StubRepositorySearchService(
+            scenario: StubSearchScenario(total: 12, pageSize: 5, totalStep: 1)
+        )
+
+        let result = try await service.search(keyword, page: page)
+
+        #expect(result.totalCount == expectedTotal)
+        #expect(result.repositories.count == [5, 5, 2][page - 1])
+    }
+
     @Test("저장소 이름에 검색어와 번호가 들어간다")
     func names() async throws {
         let service = StubRepositorySearchService(scenario: StubSearchScenario(total: 2, pageSize: 5))
