@@ -67,7 +67,7 @@ RepoSearch/
 
 - Data와 Presentation은 Domain에 의존하고 서로는 모른다. 폴더로만 나눴기 때문에 컴파일러가 강제하지는 않는다(D-02).
 - 로직 없는 UseCase는 두지 않았다. ViewModel이 Domain 프로토콜에 직접 의존한다(D-04).
-- `@MainActor`는 Presentation의 ViewModel, View, 썸네일 로더에만 명시했다. Domain과 Data에는 없고, 기본 액터 격리 설정은 쓰지 않는다(D-35).
+- `@MainActor`는 Presentation 계층에만 명시했다. 기본 액터 격리 설정은 쓰지 않는다(D-35).
 - 이름: 저장은 `Store`, API 호출은 `Service`. `Repository`는 GitHub 저장소 모델에만 쓴다(D-27).
 
 ## 주요 결정
