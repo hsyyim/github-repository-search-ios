@@ -27,6 +27,10 @@ struct SearchView: View {
                     placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "저장소 검색"
                 )
+                // 저장소 이름은 사전에 없는 글자가 많다. 자동 수정이 켜져 있으면 검색 키를 누를 때
+                // "tca"가 다른 단어로 바뀌어 검색되고 그대로 저장된다. 첫 글자 대문자도 끈다.
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
                 .modifier(SearchFocus(isFocused: $isSearchFocused))
                 .onSubmit(of: .search) {
                     viewModel.submit()
