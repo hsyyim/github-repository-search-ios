@@ -45,14 +45,28 @@ class SearchUITestCase: XCTestCase {
 
     /// 검색 바에 입력만 한다. 제출하지 않는다.
     func type(_ text: String) {
-        XCTAssertTrue(searchField.waitForExistence(timeout: timeout))
-        searchField.tap()
+        focusSearchField()
         app.typeText(text)
+    }
+
+    /// 검색 바를 눌러 포커스를 주고, 포커스가 잡힐 때까지 기다린다.
+    ///
+    /// 누른 직후에 바로 입력하면 포커스가 잡히기 전이라 입력이 실패하는 일이 있었다
+    /// (iOS 26.5 전체 실행에서 한 번). 잡히지 않으면 다시 누른다.
+    func focusSearchField() {
+        XCTAssertTrue(searchField.waitForExistence(timeout: timeout))
+        let focused = NSPredicate(format: "hasKeyboardFocus == true")
+        for _ in 0..<3 {
+            searchField.tap()
+            let expectation = XCTNSPredicateExpectation(predicate: focused, object: searchField)
+            if XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed { return }
+        }
+        XCTFail("검색 바가 포커스를 받지 못했다")
     }
 
     /// 검색 바의 글자를 지운다. 지울 글자 수만큼 삭제 키를 보낸다.
     func clearSearchField(count: Int) {
-        searchField.tap()
+        focusSearchField()
         app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: count))
     }
 
