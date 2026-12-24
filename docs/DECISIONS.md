@@ -39,7 +39,7 @@
 | D-32 | Claude Code 권한 규칙을 `.claude/settings.json`에 둔다. 허용: git과 gh의 조회 명령, 빌드와 테스트. 계속 승인: 커밋, 푸시, 이슈와 PR 생성/머지, 삭제. GitHub 작업은 gh CLI로만 한다(MCP 규칙 없음) | 되돌리기 어렵거나 외부에 보이는 동작만 사람이 확인한다. git을 통째로 허용하면 `git -C . push` 같은 변형이 승인 규칙을 비켜 가므로 조회 명령만 나열하고 `git -C`와 `gh api`는 승인 대상에 넣었다. 규칙은 명령 텍스트 비교라 보안 경계는 아니다 | 확정(2026-12-22 사용자가 새 세션에서 동작 확인) | s02-i00, s02-i01, s03-i02 |
 | D-33 | Xcode 프로젝트는 Xcode 템플릿으로 만든다. 앱 이름 `RepoSearch`, 번들 ID `io.github.hsyyim.RepoSearch`, Team 없음 | 손으로 쓴 프로젝트 파일은 Xcode에서 열어 봐야 검증되고, 생성 도구는 빌드하는 쪽에 도구가 하나 더 필요하다. Team이 없어야 다른 계정에서도 서명 설정 없이 시뮬레이터로 빌드된다 | 확정 | s02-i01 |
 | D-34 | 단위와 통합 테스트는 Swift Testing, UI 테스트는 XCTest | XCUITest는 XCTest에서만 돈다. 나머지는 매개변수 테스트와 `#expect`의 실패 메시지가 나은 Swift Testing을 쓴다 | 확정 | s02-i01 |
-| D-35 | 기본 액터 격리 설정(`SWIFT_DEFAULT_ACTOR_ISOLATION`, `SWIFT_APPROACHABLE_CONCURRENCY`)을 쓰지 않는다. `@MainActor`는 ViewModel과 View에만 명시한다 | 타깃이 하나라(D-02) 기본 격리를 켜면 Domain과 Data의 타입까지 암묵적으로 메인 액터에 묶인다. 격리가 코드에 드러나야 어디서 실행되는지 읽을 수 있다 | 확정 | s02-i01 |
+| D-35 | 기본 액터 격리 설정(`SWIFT_DEFAULT_ACTOR_ISOLATION`, `SWIFT_APPROACHABLE_CONCURRENCY`)을 쓰지 않는다. `@MainActor`는 ViewModel과 View에만 명시한다 | 타깃이 하나라(D-02) 기본 격리를 켜면 Domain과 Data의 타입까지 암묵적으로 메인 액터에 묶인다. 격리가 코드에 드러나야 어디서 실행되는지 읽을 수 있다 | 확정(2026-12-25 문구 보완: Presentation의 `ThumbnailLoader`도 `@MainActor`다. View가 직접 부르고 캐시를 메인에서만 만지게 하려는 것이며, Domain과 Data에는 여전히 없다) | s02-i01, s12-i11 |
 | D-36 | iPhone 전용, 세로 고정으로 빌드 설정에서 막는다 | D-23에서 가로와 iPad를 범위 밖으로 뒀다. 막지 않으면 대응하지 않은 레이아웃이 그대로 노출된다 | 확정 | s02-i01 |
 | D-37 | Domain과 Data 폴더는 첫 파일이 생기는 #2에서 만든다 | 빈 폴더는 git에 올라가지 않는다. `.gitkeep`을 두면 Xcode 동기화 폴더가 앱 번들에 복사한다 | 확정 | s02-i01 |
 | D-38 | 템플릿의 실행 성능 테스트와 구성별 반복 실행 테스트를 지우고, 앱 실행 확인 UI 테스트 하나만 둔다 | 앱을 여러 번 띄우는 테스트는 PR마다 CI 시간을 늘리고, 측정값을 보는 곳이 없다 | 확정 | s02-i01 |

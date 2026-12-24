@@ -11,7 +11,7 @@
   - 로직 없는 UseCase를 만들지 않는다. ViewModel이 Domain 프로토콜에 직접 의존한다.
   - 매핑은 DTO → Domain 한 번뿐이다. View는 Domain 엔티티를 그대로 쓴다.
 - 이름 규칙: 저장은 `Store`, API 호출은 `Service`. `Repository`는 도메인 모델(GitHub 저장소)에만 쓴다.
-- 기본 액터 격리 설정을 쓰지 않는다. `@MainActor`는 ViewModel과 View에만 명시한다.
+- 기본 액터 격리 설정을 쓰지 않는다. `@MainActor`는 ViewModel, View, 그리고 View가 직접 쓰는 Presentation의 상태 보유 타입(`ThumbnailLoader`)에만 명시한다.
 - 새 Swift 파일에는 Xcode 템플릿 형식의 헤더 주석을 넣고 작성자는 `Hans Yim`으로 통일한다.
 - 구현 순서: 검색 화면 → 검색 결과 화면 → 추가 기능(필수 완료 후).
 
