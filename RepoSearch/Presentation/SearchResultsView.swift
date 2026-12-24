@@ -58,14 +58,34 @@ struct SearchResultsView: View {
 
                 ForEach(repositories) { repository in
                     row(repository)
-                        // 다음 페이지를 요청할지는 ViewModel이 정한다(D-12).
-                        .onAppear { viewModel.rowAppeared(repository.id) }
+                        .background {
+                            if repository.id == viewModel.prefetchID {
+                                visibilityProbe(for: repository.id)
+                            }
+                        }
                 }
 
                 footer(nextPage)
             }
             .padding(.horizontal)
         }
+    }
+
+    /// 기준 행이 스크롤 뷰의 보이는 영역에 들어오면 ViewModel에 알린다. 요청할지는 ViewModel이 정한다(D-12).
+    ///
+    /// `onAppear`를 쓰지 않는다. `LazyVStack`은 화면 밖의 행도 미리 만들어서, 키보드로 제출한 직후에는
+    /// 스크롤하지 않아도 기준 행의 `onAppear`가 불렸다. 그래서 행의 위치로 판단한다.
+    private func visibilityProbe(for id: Repository.ID) -> some View {
+        Color.clear
+            .onGeometryChange(for: Bool.self) { proxy in
+                // 행의 좌표로 본 스크롤 뷰의 보이는 영역. 행과 겹치면 보이는 것이다.
+                guard let visibleArea = proxy.bounds(of: .scrollView) else { return false }
+                return visibleArea.intersects(CGRect(origin: .zero, size: proxy.size))
+            } action: { isVisible in
+                if isVisible {
+                    viewModel.rowAppeared(id)
+                }
+            }
     }
 
     private func row(_ repository: Repository) -> some View {
