@@ -56,6 +56,12 @@ struct SearchView: View {
         }
     }
 
+    /// 머리말 줄의 글자 크기 상한. 폭 393pt 화면에서 "최근 검색"과 "전체삭제"가 잘리지 않고
+    /// 한 줄에 들어가는 가장 큰 크기다. 그 위의 크기(가장 큰 접근성 크기)에서는 제목이 잘렸다.
+    private static let headerMaximumTypeSize = DynamicTypeSize.accessibility4
+    /// 더 좁은 화면에서 상한으로도 넘칠 때 줄어드는 한도.
+    private static let headerMinimumScale = 0.8
+
     /// `List`를 쓰지 않는다. iOS 17에서 첫 화면이 `List`이면 라지 타이틀이 접힌 채로 뜬다(D-05).
     private var recentList: some View {
         ScrollView {
@@ -63,12 +69,18 @@ struct SearchView: View {
                 HStack {
                     Text("최근 검색")
                         .font(.headline)
+                        .lineLimit(1)
+                        .minimumScaleFactor(Self.headerMinimumScale)
                     Spacer()
                     Button("전체삭제") {
                         isConfirmingRemoveAll = true
                     }
                     .font(.subheadline)
+                    .lineLimit(1)
+                    .minimumScaleFactor(Self.headerMinimumScale)
                 }
+                // 머리말과 전체삭제가 한 줄에 들어가게 이 줄만 글자 크기에 상한을 둔다.
+                .dynamicTypeSize(...Self.headerMaximumTypeSize)
                 .padding(.vertical, 12)
 
                 ForEach(viewModel.recentSearches.items, id: \.keyword.text) { search in
