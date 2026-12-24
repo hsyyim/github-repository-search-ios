@@ -10,7 +10,8 @@ import Testing
 @testable import RepoSearch
 
 @MainActor
-@Suite("검색 결과 ViewModel: 페이징")
+// 요청을 기다리는 도우미에는 제한 시간이 없다. 회귀가 나면 멈추지 않고 실패하게 한다.
+@Suite("검색 결과 ViewModel: 페이징", .timeLimit(.minutes(1)))
 struct SearchResultsPagingTests {
     private let service = ControlledSearchService()
     private let swift = SearchKeyword("swift")!
