@@ -23,11 +23,13 @@ Xcode 26.6에서 `RepoSearch.xcodeproj`를 열고 iPhone 시뮬레이터로 실�
 ```sh
 # 전체 테스트 (iOS 26.5)
 xcodebuild test -project RepoSearch.xcodeproj -scheme RepoSearch \
-  -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' CODE_SIGNING_ALLOWED=NO
+  -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' CODE_SIGNING_ALLOWED=NO \
+  -parallel-testing-enabled NO
 
 # 전체 테스트 (iOS 17.5)
 xcodebuild test -project RepoSearch.xcodeproj -scheme RepoSearch \
-  -destination 'platform=iOS Simulator,name=iPhone 15,OS=17.5' CODE_SIGNING_ALLOWED=NO
+  -destination 'platform=iOS Simulator,name=iPhone 15,OS=17.5' CODE_SIGNING_ALLOWED=NO \
+  -parallel-testing-enabled NO
 ```
 
 테스트는 실제 API를 부르지 않는다. 네트워크는 모두 스텁이다.

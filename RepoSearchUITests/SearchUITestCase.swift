@@ -19,16 +19,27 @@ class SearchUITestCase: XCTestCase {
     /// 화면이 바뀌기를 기다리는 시간. 스텁은 지연이 없으면 바로 답한다.
     let timeout: TimeInterval = 5
 
+    /// 앱을 띄운 뒤 첫 화면이 준비되기를 기다리는 시간.
+    ///
+    /// 복제 시뮬레이터에서 처음 도는 UI 테스트는 앱이 뜨는 데 오래 걸려서, 화면 전환용 시간으로는 모자랐다
+    /// (iOS 26.5 전체 실행에서 두 번 실패).
+    let launchTimeout: TimeInterval = 30
+
     nonisolated override func setUpWithError() throws {
         continueAfterFailure = false
     }
 
     // MARK: 실행
 
-    /// 스텁으로 앱을 띄운다. `reset`이 참이면 저장된 최근 검색어를 지우고 시작한다.
+    /// 스텁으로 앱을 띄우고 첫 화면(검색 바)이 준비될 때까지 기다린다.
+    /// `reset`이 참이면 저장된 최근 검색어를 지우고 시작한다.
     func launch(reset: Bool = true, stub arguments: [String] = []) {
         app.launchArguments = ["-stubSearch", "YES"] + arguments + (reset ? ["-resetState", "YES"] : [])
         app.launch()
+        XCTAssertTrue(
+            searchField.waitForExistence(timeout: launchTimeout),
+            "앱을 띄운 뒤 \(Int(launchTimeout))초 안에 검색 바가 나타나지 않았다"
+        )
     }
 
     // MARK: 검색 바

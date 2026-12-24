@@ -47,7 +47,7 @@
 - iOS 17 실행은 로컬 iOS 17.5 시뮬레이터의 전체 테스트로 확인한다.
 - 단위와 통합 테스트는 Swift Testing, UI 테스트는 XCTest로 쓴다.
 - 명령어(저장소 루트에서 실행):
-  - 전체 테스트(iOS 26.5): `xcodebuild test -project RepoSearch.xcodeproj -scheme RepoSearch -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' CODE_SIGNING_ALLOWED=NO`
+  - 전체 테스트(iOS 26.5): `xcodebuild test -project RepoSearch.xcodeproj -scheme RepoSearch -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' CODE_SIGNING_ALLOWED=NO -parallel-testing-enabled NO`
   - 단위와 통합만: 위 명령에 `-only-testing:RepoSearchTests` 추가
   - CI와 같은 빌드 확인: `xcodebuild build-for-testing -project RepoSearch.xcodeproj -scheme RepoSearch -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO`
-  - 전체 테스트(iOS 17.5): `xcodebuild test -project RepoSearch.xcodeproj -scheme RepoSearch -destination 'platform=iOS Simulator,name=iPhone 15,OS=17.5' CODE_SIGNING_ALLOWED=NO`
+  - 전체 테스트(iOS 17.5): `xcodebuild test -project RepoSearch.xcodeproj -scheme RepoSearch -destination 'platform=iOS Simulator,name=iPhone 15,OS=17.5' CODE_SIGNING_ALLOWED=NO -parallel-testing-enabled NO`
