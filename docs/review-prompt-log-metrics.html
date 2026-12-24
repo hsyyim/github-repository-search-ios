@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>프롬프트 로그 지표 리뷰</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--color-fg:#18212b;--color-fg-muted:#5b6876;--color-bg:#f3f5f7;--color-panel:#ffffff;--color-border-line:#c9d1d9;--c0:#b4590a;--c1:#1f5f8b;
+--font-anthropic-sans:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;--font-anthropic-serif:"IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif;
+--cds-font-size-caption:13px;--cds-font-size-body:16px;--cds-font-size-heading:18px;--cds-font-size-title:28px;--cds-font-weight-medium:600;
+--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:12px;--cds-gap-lg:20px;--cds-gap-xl:32px;--cds-pad-lg:18px;--cds-radius:6px;
+--cds-surface-popover:#ffffff;--cds-border:#c9d1d9;--cds-shadow-popover:0 4px 14px rgba(0,0,0,.14)}
+@media (prefers-color-scheme: dark){:root{color-scheme:dark;--color-fg:#e6ebf0;--color-fg-muted:#97a4b1;--color-bg:#12171d;--color-panel:#1a2129;--color-border-line:#36414d;--c0:#f0a35a;--c1:#7db9e0;--cds-surface-popover:#1a2129;--cds-border:#36414d}}
+html,body{margin:0}body{background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans);font-size:16px;line-height:1.6}
+#dash-root{max-width:980px;margin:0 auto;padding:40px 20px 64px}
+.static-note{margin-top:32px;font-size:13px;color:var(--color-fg-muted)}
+a{color:var(--c1)}
+</style>
+</head>
+<body>
+<div id="dash-root">
+<style>
+.pl-wrap{display:flex;flex-direction:column;gap:var(--cds-gap-xl);color:var(--color-fg);font-family:var(--font-anthropic-sans);word-break:keep-all}
+.pl-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.pl-lede{margin:0;max-width:44em;line-height:1.7}
+.pl-sub{margin:0;color:var(--color-fg-muted);font-size:var(--cds-font-size-caption);max-width:52em;line-height:1.6}
+.pl-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:var(--cds-gap-md)}
+.pl-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);display:flex;flex-direction:column;gap:var(--cds-gap-sm);min-width:0}
+.pl-k{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.pl-v{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;line-height:1.2}
+.pl-v small{font-family:var(--font-anthropic-sans);font-size:var(--cds-font-size-body);color:var(--color-fg-muted);margin-left:2px}
+.pl-h{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0}
+.pl-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:var(--cds-gap-md)}
+.pl-chart{position:relative;min-height:120px;display:flex;flex-direction:column;gap:6px}
+.pl-row{display:grid;grid-template-columns:minmax(92px,32%) 1fr minmax(64px,auto);gap:8px;align-items:center;font-size:var(--cds-font-size-caption)}
+.pl-lab{color:var(--color-fg);overflow-wrap:anywhere}
+.pl-track{display:flex;height:16px;min-width:0}
+.pl-seg{height:100%;min-width:1px}
+.pl-seg+.pl-seg{margin-left:1px}
+.pl-val{text-align:right;font-variant-numeric:tabular-nums;color:var(--color-fg-muted);white-space:nowrap}
+.pl-legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.pl-sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.pl-tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:4px 8px;font-size:var(--cds-font-size-caption);white-space:nowrap;z-index:2}
+.pl-scroll{overflow-x:auto}
+.pl-table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
+.pl-table th,.pl-table td{padding:6px 10px;border-bottom:1px solid var(--color-border-line);text-align:right;white-space:nowrap}
+.pl-table th{color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium)}
+.pl-table th:first-child,.pl-table td:first-child,.pl-table .pl-l{text-align:left}
+.pl-notes{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);line-height:1.7}
+.pl-notes li{margin-bottom:4px}
+</style>
+<div class="pl-wrap">
+  <div style="display:flex;flex-direction:column;gap:var(--cds-gap-md)">
+    <h1 class="pl-title" id="title">프롬프트 로그 지표 리뷰</h1>
+    <p class="pl-lede" id="takeaway">작업 세션 <b data-draw="t-sessions" data-source="totals" data-field="sessions" data-row="0">12</b>개에서 프롬프트 <b data-draw="t-prompts2" data-source="totals" data-field="prompts" data-row="0">125</b>건을 썼다. 사용자가 답을 읽고 다음 프롬프트를 보내기까지 쓴 시간은 <b data-draw="t-user2" data-source="totals" data-field="user_h" data-row="0">10.7</b>시간으로, Claude가 작업하거나 빌드와 테스트를 기다린 <b data-draw="t-claude2" data-source="totals" data-field="claude_h" data-row="0">17.6</b>시간과 합친 전체의 <b data-draw="t-share" data-source="totals" data-field="user_share" data-row="0">38</b>%다.</p>
+    <p class="pl-sub">범위는 2026-12-21부터 12-24까지의 세션 01 ~ 12이고, 이 리뷰 세션은 뺐다. 60분을 넘는 공백은 자리를 비운 것으로 보고 어느 쪽 시간에도 넣지 않았다.</p>
+  </div>
+
+  <div class="pl-tiles" id="tiles">
+    <div class="pl-card" id="tile-prompts" data-embeddable><span class="pl-k">사용자 프롬프트</span><span class="pl-v"><span data-draw="t-prompts" data-source="totals" data-field="prompts" data-row="0">125</span><small>건</small></span><span class="pl-k">세션 01 ~ 12 전체</span></div>
+    <div class="pl-card" id="tile-decisions" data-embeddable><span class="pl-k">기록된 결정</span><span class="pl-v"><span data-draw="t-decisions" data-source="totals" data-field="decisions" data-row="0">94</span><small>건</small></span><span class="pl-k">D-01 ~ D-94</span></div>
+    <div class="pl-card" id="tile-user" data-embeddable><span class="pl-k">사용자 응답 시간</span><span class="pl-v"><span data-draw="t-user" data-source="totals" data-field="user_h" data-row="0">10.7</span><small>시간</small></span><span class="pl-k">답을 읽고 결정해 보내기까지</span></div>
+    <div class="pl-card" id="tile-claude" data-embeddable><span class="pl-k">Claude 작업·대기 시간</span><span class="pl-v"><span data-draw="t-claude" data-source="totals" data-field="claude_h" data-row="0">17.6</span><small>시간</small></span><span class="pl-k">빌드와 테스트 대기 포함</span></div>
+    <div class="pl-card" id="tile-median" data-embeddable><span class="pl-k">응답 간격 중앙값</span><span class="pl-v"><span data-draw="t-median" data-source="totals" data-field="median_gap" data-row="0">4.1</span><small>분</small></span><span class="pl-k">프롬프트 한 번에</span></div>
+    <div class="pl-card" id="tile-tools" data-embeddable><span class="pl-k">도구 호출</span><span class="pl-v"><span data-draw="t-tools" data-source="totals" data-field="tools" data-row="0">853</span><small>회</small></span><span class="pl-k">프롬프트 1건당 <span data-draw="t-tpp" data-source="totals" data-field="tools_per_prompt" data-row="0">6.8</span>회</span></div>
+  </div>
+
+  <div class="pl-card" id="time-by-session" data-embeddable>
+    <h2 class="pl-h">세션마다 누가 시간을 썼나</h2>
+    <div class="pl-legend"><span><i class="pl-sw" style="background:var(--c0)"></i>사용자 응답 (분)</span><span><i class="pl-sw" style="background:var(--c1)"></i>Claude 작업·대기 (분)</span></div>
+    <div class="pl-chart" data-draw="time-chart" data-source="sessions">
+<div class="pl-row"><div class="pl-lab">s01 요구사항 정리</div><div class="pl-track"><div class="pl-seg" style="width:14.54%;background:var(--c0)"></div><div class="pl-seg" style="width:1.79%;background:var(--c1)"></div></div><div class="pl-val">73 + 9분</div></div>
+<div class="pl-row"><div class="pl-lab">s02 이슈 계획·셋업</div><div class="pl-track"><div class="pl-seg" style="width:19.32%;background:var(--c0)"></div><div class="pl-seg" style="width:25.70%;background:var(--c1)"></div></div><div class="pl-val">97 + 129분</div></div>
+<div class="pl-row"><div class="pl-lab">s03 최근 검색어</div><div class="pl-track"><div class="pl-seg" style="width:9.76%;background:var(--c0)"></div><div class="pl-seg" style="width:5.78%;background:var(--c1)"></div></div><div class="pl-val">49 + 29분</div></div>
+<div class="pl-row"><div class="pl-lab">s04 검색 화면</div><div class="pl-track"><div class="pl-seg" style="width:13.75%;background:var(--c0)"></div><div class="pl-seg" style="width:15.54%;background:var(--c1)"></div></div><div class="pl-val">69 + 78분</div></div>
+<div class="pl-row"><div class="pl-lab">s05 검색 API</div><div class="pl-track"><div class="pl-seg" style="width:10.96%;background:var(--c0)"></div><div class="pl-seg" style="width:10.76%;background:var(--c1)"></div></div><div class="pl-val">55 + 54분</div></div>
+<div class="pl-row"><div class="pl-lab">s06 검색 결과 화면</div><div class="pl-track"><div class="pl-seg" style="width:6.57%;background:var(--c0)"></div><div class="pl-seg" style="width:19.52%;background:var(--c1)"></div></div><div class="pl-val">33 + 98분</div></div>
+<div class="pl-row"><div class="pl-lab">s07 썸네일</div><div class="pl-track"><div class="pl-seg" style="width:4.78%;background:var(--c0)"></div><div class="pl-seg" style="width:15.14%;background:var(--c1)"></div></div><div class="pl-val">24 + 76분</div></div>
+<div class="pl-row"><div class="pl-lab">s08 웹 페이지 화면</div><div class="pl-track"><div class="pl-seg" style="width:4.78%;background:var(--c0)"></div><div class="pl-seg" style="width:15.34%;background:var(--c1)"></div></div><div class="pl-val">24 + 77분</div></div>
+<div class="pl-row"><div class="pl-lab">s09 자동완성</div><div class="pl-track"><div class="pl-seg" style="width:7.37%;background:var(--c0)"></div><div class="pl-seg" style="width:5.78%;background:var(--c1)"></div></div><div class="pl-val">37 + 29분</div></div>
+<div class="pl-row"><div class="pl-lab">s10 스텁 주입·페이징</div><div class="pl-track"><div class="pl-seg" style="width:8.96%;background:var(--c0)"></div><div class="pl-seg" style="width:11.35%;background:var(--c1)"></div></div><div class="pl-val">45 + 57분</div></div>
+<div class="pl-row"><div class="pl-lab">s11 UI 테스트</div><div class="pl-track"><div class="pl-seg" style="width:2.59%;background:var(--c0)"></div><div class="pl-seg" style="width:7.77%;background:var(--c1)"></div></div><div class="pl-val">13 + 39분</div></div>
+<div class="pl-row"><div class="pl-lab">s12 버그 수정·마무리</div><div class="pl-track"><div class="pl-seg" style="width:24.70%;background:var(--c0)"></div><div class="pl-seg" style="width:75.30%;background:var(--c1)"></div></div><div class="pl-val">124 + 378분</div></div>
+</div>
+    <p class="pl-sub">사용자 응답 시간이 Claude 쪽보다 긴 세션은 결정이 병목이었던 세션이다. 화면을 만들고 찍는 작업이 많은 세션은 Claude 쪽이 길다.</p>
+  </div>
+
+  <div class="pl-two">
+    <div class="pl-card" id="prompt-mix" data-embeddable>
+      <h2 class="pl-h">프롬프트는 무엇에 쓰였나</h2>
+      <div class="pl-chart" data-draw="mix-chart" data-source="mix">
+<div class="pl-row"><div class="pl-lab">결정: UI·UX</div><div class="pl-track"><div class="pl-seg" style="width:28.00%;background:var(--c0)"></div></div><div class="pl-val">14건</div></div>
+<div class="pl-row"><div class="pl-lab">결정: 설계·구조</div><div class="pl-track"><div class="pl-seg" style="width:36.00%;background:var(--c0)"></div></div><div class="pl-val">18건</div></div>
+<div class="pl-row"><div class="pl-lab">결정: 계획·프로세스</div><div class="pl-track"><div class="pl-seg" style="width:40.00%;background:var(--c0)"></div></div><div class="pl-val">20건</div></div>
+<div class="pl-row"><div class="pl-lab">실행·확인 지시</div><div class="pl-track"><div class="pl-seg" style="width:100.00%;background:var(--c0)"></div></div><div class="pl-val">50건</div></div>
+<div class="pl-row"><div class="pl-lab">명령</div><div class="pl-track"><div class="pl-seg" style="width:36.00%;background:var(--c0)"></div></div><div class="pl-val">18건</div></div>
+<div class="pl-row"><div class="pl-lab">로그 수집 전</div><div class="pl-track"><div class="pl-seg" style="width:10.00%;background:var(--c0)"></div></div><div class="pl-val">5건</div></div>
+</div>
+      <p class="pl-sub">결정은 선택지를 고르거나 방향을 정한 프롬프트, 실행·확인 지시는 커밋, 머지, 확인 요청, 명령은 세션 시작과 종료다. 프롬프트 <b data-draw="t-prompts3" data-source="totals" data-field="prompts" data-row="0">125</b>건 가운데 결정은 <b data-draw="t-dp" data-source="totals" data-field="decision_prompts" data-row="0">52</b>건이다.</p>
+    </div>
+    <div class="pl-card" id="gap-dist" data-embeddable>
+      <h2 class="pl-h">응답 한 번에 얼마나 걸렸나</h2>
+      <div class="pl-chart" data-draw="gap-chart" data-source="gaps">
+<div class="pl-row"><div class="pl-lab">2분 미만</div><div class="pl-track"><div class="pl-seg" style="width:100.00%;background:var(--c0)"></div></div><div class="pl-val">31건</div></div>
+<div class="pl-row"><div class="pl-lab">2 ~ 5분</div><div class="pl-track"><div class="pl-seg" style="width:93.55%;background:var(--c0)"></div></div><div class="pl-val">29건</div></div>
+<div class="pl-row"><div class="pl-lab">5 ~ 10분</div><div class="pl-track"><div class="pl-seg" style="width:77.42%;background:var(--c0)"></div></div><div class="pl-val">24건</div></div>
+<div class="pl-row"><div class="pl-lab">10 ~ 20분</div><div class="pl-track"><div class="pl-seg" style="width:51.61%;background:var(--c0)"></div></div><div class="pl-val">16건</div></div>
+<div class="pl-row"><div class="pl-lab">20 ~ 60분</div><div class="pl-track"><div class="pl-seg" style="width:12.90%;background:var(--c0)"></div></div><div class="pl-val">4건</div></div>
+</div>
+      <p class="pl-sub">Claude의 직전 답부터 다음 프롬프트까지의 간격별 건수다. 답을 읽는 시간과 직접 확인하는 시간이 들어 있다.</p>
+    </div>
+  </div>
+
+  <div class="pl-card" id="area-gaps" data-embeddable>
+    <h2 class="pl-h">결정 프롬프트의 영역별 응답 간격</h2>
+    <div class="pl-chart" data-draw="area-chart" data-source="areas">
+<div class="pl-row"><div class="pl-lab">UI·UX</div><div class="pl-track"><div class="pl-seg" style="width:93.75%;background:var(--c0)"></div></div><div class="pl-val">135분</div></div>
+<div class="pl-row"><div class="pl-lab">설계·구조</div><div class="pl-track"><div class="pl-seg" style="width:100.00%;background:var(--c0)"></div></div><div class="pl-val">144분</div></div>
+<div class="pl-row"><div class="pl-lab">계획·프로세스</div><div class="pl-track"><div class="pl-seg" style="width:76.39%;background:var(--c0)"></div></div><div class="pl-val">110분</div></div>
+</div>
+    <div class="pl-scroll">
+      <table class="pl-table" data-source="areas" data-row-key="area">
+        <thead><tr><th data-field="area">영역</th><th data-field="n">건수</th><th data-field="sum_min">합 (분)</th><th data-field="mean_min">평균 (분)</th><th data-field="median_min">중앙값 (분)</th><th data-field="max_min">가장 긴 것 (분)</th></tr></thead>
+        <tbody data-draw="area-body"><tr><td>UI·UX</td><td>13</td><td>135</td><td>10.4</td><td>8.2</td><td>33.9</td></tr><tr><td>설계·구조</td><td>17</td><td>144</td><td>8.5</td><td>9</td><td>17.1</td></tr><tr><td>계획·프로세스</td><td>20</td><td>110</td><td>5.5</td><td>5.1</td><td>12.6</td></tr></tbody>
+      </table>
+    </div>
+    <p class="pl-sub">60분을 넘는 간격 3건(UI·UX 1, 설계·구조 1, 로그 수집 전 1)은 뺐다. 세션 01의 프롬프트는 로그 수집 전이라 영역을 나누지 않았다.</p>
+  </div>
+
+  <div class="pl-card" id="decision-split" data-embeddable>
+    <h2 class="pl-h">기록된 결정은 미리 정할 수 있었나</h2>
+    <div class="pl-chart" data-draw="split-chart" data-source="decision_split">
+<div class="pl-row"><div class="pl-lab">미리 정할 수 있었음: 세션 01에서 정함</div><div class="pl-track"><div class="pl-seg" style="width:62.79%;background:var(--c0)"></div></div><div class="pl-val">27건</div></div>
+<div class="pl-row"><div class="pl-lab">미리 정할 수 있었음: 뒤 세션에서 정함</div><div class="pl-track"><div class="pl-seg" style="width:100.00%;background:var(--c0)"></div></div><div class="pl-val">43건</div></div>
+<div class="pl-row"><div class="pl-lab">화면을 봐야 했음: 화면을 보고 정함</div><div class="pl-track"><div class="pl-seg" style="width:13.95%;background:var(--c0)"></div></div><div class="pl-val">6건</div></div>
+<div class="pl-row"><div class="pl-lab">구현 중에 발견됨: 실제 동작에서 나옴</div><div class="pl-track"><div class="pl-seg" style="width:20.93%;background:var(--c0)"></div></div><div class="pl-val">9건</div></div>
+<div class="pl-row"><div class="pl-lab">구현 중에 발견됨: 독립 검토에서 나옴</div><div class="pl-track"><div class="pl-seg" style="width:6.98%;background:var(--c0)"></div></div><div class="pl-val">3건</div></div>
+<div class="pl-row"><div class="pl-lab">구현 중에 발견됨: 측정에서 나옴</div><div class="pl-track"><div class="pl-seg" style="width:4.65%;background:var(--c0)"></div></div><div class="pl-val">2건</div></div>
+<div class="pl-row"><div class="pl-lab">구현 중에 발견됨: 겪은 일에서 나온 규칙·도구</div><div class="pl-track"><div class="pl-seg" style="width:9.30%;background:var(--c0)"></div></div><div class="pl-val">4건</div></div>
+</div>
+    <p class="pl-lede">결정 <b data-draw="d-total" data-source="decision_totals" data-field="total" data-row="0">94</b>건 가운데 요구사항만 보고 미리 정할 수 있었던 것은 <b data-draw="d-upfront" data-source="decision_totals" data-field="upfront" data-row="0">70</b>건(<b data-draw="d-upfront_share" data-source="decision_totals" data-field="upfront_share" data-row="0">74</b>%)이다. 그중 뒤 세션에서 정한 <b data-draw="d-later" data-source="decision_totals" data-field="later" data-row="0">43</b>건과 화면을 봐야 했던 <b data-draw="d-screen" data-source="decision_totals" data-field="screen" data-row="0">6</b>건을 합친 <b data-draw="d-movable" data-source="decision_totals" data-field="movable" data-row="0">49</b>건(<b data-draw="d-movable_share" data-source="decision_totals" data-field="movable_share" data-row="0">52</b>%)이 앞에 모을 수 있는 상한이다. 구현 중에 발견된 <b data-draw="d-found" data-source="decision_totals" data-field="found" data-row="0">18</b>건은 만들어 봐야 나오므로 옮길 수 없다.</p>
+    <p class="pl-sub">분류는 Claude가 결정 기록을 읽고 사후에 판단했다. 무엇을 물어야 하는지 아는 지금의 기준이라 미리 정할 수 있었던 건수는 실제보다 크게 잡혀 있다. 뒤 세션에서 정한 결정은 이미 이슈를 시작할 때 묶어서 정했고, 화면을 봐야 했던 결정은 건수가 적어도 건당 응답 시간이 길었다.</p>
+  </div>
+
+  <div class="pl-card" id="session-table" data-embeddable>
+    <h2 class="pl-h">세션별 전체 표</h2>
+    <div class="pl-scroll">
+      <table class="pl-table" data-source="sessions" data-row-key="session">
+        <thead><tr><th data-field="session">세션</th><th class="pl-l" data-field="label">주제</th><th data-field="prompts">프롬프트</th><th data-field="decisions">결정</th><th data-field="user_min">사용자 (분)</th><th data-field="claude_min">Claude (분)</th><th data-field="tools">도구 호출</th><th data-field="pr_lines">PR 추가 줄</th><th data-field="transcript_mb">세션 원본 (MB)</th></tr></thead>
+        <tbody data-draw="session-body"><tr><td>s01</td><td class="pl-l">요구사항 정리</td><td>6</td><td>27</td><td>73</td><td>9</td><td>26</td><td></td><td>1.3</td></tr><tr><td>s02</td><td class="pl-l">이슈 계획·셋업</td><td>23</td><td>14</td><td>97</td><td>129</td><td>87</td><td>1261</td><td>3.7</td></tr><tr><td>s03</td><td class="pl-l">최근 검색어</td><td>8</td><td>4</td><td>49</td><td>29</td><td>30</td><td>804</td><td>1.2</td></tr><tr><td>s04</td><td class="pl-l">검색 화면</td><td>10</td><td>6</td><td>69</td><td>78</td><td>59</td><td>704</td><td>7.3</td></tr><tr><td>s05</td><td class="pl-l">검색 API</td><td>6</td><td>5</td><td>55</td><td>54</td><td>36</td><td>732</td><td>1.3</td></tr><tr><td>s06</td><td class="pl-l">검색 결과 화면</td><td>8</td><td>4</td><td>33</td><td>98</td><td>73</td><td>884</td><td>11.2</td></tr><tr><td>s07</td><td class="pl-l">썸네일</td><td>5</td><td>5</td><td>24</td><td>76</td><td>50</td><td>706</td><td>11.1</td></tr><tr><td>s08</td><td class="pl-l">웹 페이지 화면</td><td>7</td><td>5</td><td>24</td><td>77</td><td>81</td><td>586</td><td>7.7</td></tr><tr><td>s09</td><td class="pl-l">자동완성</td><td>9</td><td>4</td><td>37</td><td>29</td><td>44</td><td>451</td><td>12.5</td></tr><tr><td>s10</td><td class="pl-l">스텁 주입·페이징</td><td>9</td><td>6</td><td>45</td><td>57</td><td>85</td><td>1252</td><td>4.7</td></tr><tr><td>s11</td><td class="pl-l">UI 테스트</td><td>5</td><td>4</td><td>13</td><td>39</td><td>39</td><td>415</td><td>1.5</td></tr><tr><td>s12</td><td class="pl-l">버그 수정·마무리</td><td>29</td><td>10</td><td>124</td><td>378</td><td>243</td><td>766</td><td>29.6</td></tr></tbody>
+      </table>
+    </div>
+    <p class="pl-sub">결정은 결정 기록의 근거 칸에 처음 적힌 세션으로 셌다. PR 추가 줄은 그 세션에서 머지한 PR의 합이다. 세션 원본은 Claude Code가 로컬에 남긴 대화 파일의 크기이고 합계는 <b data-draw="t-mb" data-source="totals" data-field="transcript_mb" data-row="0">93</b>MB다.</p>
+  </div>
+
+  <details class="pl-notes" id="notes">
+    <summary>지표의 정의와 한계</summary>
+    <ul>
+      <li>사용자 응답 시간: Claude의 직전 메시지부터 사용자의 다음 프롬프트까지. 읽기, 생각하기, 시뮬레이터에서 직접 확인하기가 섞여 있고 가를 수 없다.</li>
+      <li>Claude 작업·대기 시간: 사용자 프롬프트 뒤 Claude의 메시지와 도구 실행이 이어진 시간. 45분을 넘는 공백은 뺐다.</li>
+      <li>프롬프트의 유형과 영역은 Claude가 본문을 읽고 나눴다. 한 프롬프트에 두 영역이 섞이면 주된 쪽에 넣었다.</li>
+      <li>세션 01은 프롬프트 로그 수집을 시작하기 전이라 세션 원본에서 시각만 가져왔다.</li>
+      <li>알림, 하위 에이전트 보고, 자동으로 끼어든 글은 프롬프트로 세지 않았다.</li>
+    </ul>
+  </details>
+</div>
+
+<p class="static-note">2026-12-25에 만든 정적 사본이다. 수치는 세션별, 프롬프트별, 결정별 표에서 계산해 적어 넣은 값이고 스크립트 없이 보인다. 정리한 내용은 <a href="review-decision-bottleneck.html">결정 병목 구조도</a>에 있다.</p>
+</div>
+</body>
+</html>
