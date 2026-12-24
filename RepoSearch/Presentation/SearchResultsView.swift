@@ -15,6 +15,15 @@ struct SearchResultsView: View {
     /// 행을 눌러 연 저장소. 값이 있는 동안 웹 페이지 화면이 올라와 있다.
     @State private var openedRepository: Repository?
 
+    /// 썸네일의 한 변. 기본 글자 크기에서 40pt이고 글자 크기를 따라 커진다.
+    @ScaledMetric(relativeTo: .body) private var scaledThumbnailSize: CGFloat = 40
+    /// 썸네일이 커지는 한도. 이미지를 120px로 받으므로(3배율에서 40pt) 더 키우면 눈에 띄게 뭉개진다.
+    private static let maximumThumbnailSize: CGFloat = 56
+
+    private var thumbnailSize: CGFloat {
+        min(scaledThumbnailSize, Self.maximumThumbnailSize)
+    }
+
     var body: some View {
         content
             .navigationDestination(item: $openedRepository) { repository in
@@ -102,7 +111,7 @@ struct SearchResultsView: View {
     private func rowLabel(_ repository: Repository) -> some View {
         HStack(spacing: 12) {
             ThumbnailView(url: repository.avatarURL, loader: thumbnailLoader)
-                .frame(width: 40, height: 40)
+                .frame(width: thumbnailSize, height: thumbnailSize)
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 2) {
