@@ -7,7 +7,7 @@
 
 import UIKit
 
-/// 썸네일을 내려받아 디코딩하고 메모리에 캐시한다.
+/// 썸네일을 내려받아 미리 디코딩하고 메모리에 캐시한다.
 ///
 /// 캐시가 디코딩한 이미지(`UIImage`)를 들기 때문에 Presentation에 둔다. 내려받기는 `ThumbnailService`가 한다.
 @MainActor
@@ -54,9 +54,12 @@ final class ThumbnailLoader {
             do {
                 let data = try await service.data(for: url)
                 // 받은 데이터가 이미지가 아니면 다시 받아도 같으므로 다시 시도하지 않는다.
-                guard let image = UIImage(data: data) else {
+                guard let decoded = UIImage(data: data) else {
                     return nil
                 }
+                // `UIImage(data:)`는 디코딩을 처음 그릴 때로 미룬다. 그대로 두면 스크롤 중에 메인 스레드에서
+                // 디코딩하므로, 여기서 미리 해 둔다(메인 밖에서 돈다). 실패하면 원래 이미지를 쓴다.
+                let image = await decoded.byPreparingForDisplay() ?? decoded
                 cache.setObject(image, forKey: url as NSURL)
                 return image
             } catch is CancellationError {
