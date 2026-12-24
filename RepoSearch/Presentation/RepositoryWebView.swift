@@ -8,7 +8,8 @@
 import SwiftUI
 import WebKit
 
-/// 저장소의 웹 페이지를 보여 주는 화면. 로딩 중에는 위쪽에 진행률 막대를, 실패하면 안내와 다시 시도를 보여 준다.
+/// 저장소의 웹 페이지를 보여 주는 화면. 로딩 중에는 위쪽에 진행률 막대를, 첫 페이지가 실패하면 안내와 다시 시도를 보여 준다.
+/// 페이지 안에서 옮겨 다닌 기록은 제목 줄 오른쪽의 버튼으로 오간다. 내비게이션의 뒤로 가기는 화면을 닫는다.
 struct RepositoryWebView: View {
     @State private var viewModel: RepositoryWebViewModel
 
@@ -19,7 +20,7 @@ struct RepositoryWebView: View {
     var body: some View {
         ZStack {
             // 실패했을 때도 웹 뷰를 없애지 않는다. 없애면 다시 시도할 때 방문 기록과 쿠키를 잃는다.
-            WebView(load: viewModel.load, viewModel: viewModel)
+            WebView(load: viewModel.load, historyMove: viewModel.historyMove, viewModel: viewModel)
                 .ignoresSafeArea(edges: .bottom)
                 .opacity(viewModel.state == .failed ? 0 : 1)
 
@@ -35,9 +36,46 @@ struct RepositoryWebView: View {
                     .accessibilityLabel("페이지 불러오는 중")
             }
         }
+        .overlay(alignment: .bottom) {
+            if let notice = viewModel.notice {
+                noticeBanner(notice)
+            }
+        }
+        .animation(.default, value: viewModel.notice)
         .navigationTitle(viewModel.title)
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItemGroup(placement: .topBarTrailing) {
+                Button("이전 페이지", systemImage: "chevron.backward") {
+                    viewModel.goBack()
+                }
+                .disabled(!viewModel.canGoBack)
+
+                Button("다음 페이지", systemImage: "chevron.forward") {
+                    viewModel.goForward()
+                }
+                .disabled(!viewModel.canGoForward)
+            }
+        }
     }
+
+    /// 읽던 페이지 위에 잠깐 떴다 사라지는 안내.
+    private func noticeBanner(_ notice: RepositoryWebViewModel.Notice) -> some View {
+        Text(notice.text)
+            .font(.subheadline)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 10)
+            .background(.regularMaterial, in: Capsule())
+            .padding(.bottom, 24)
+            .transition(.opacity)
+            .accessibilityIdentifier("repositoryWeb.notice")
+            .task(id: notice.number) {
+                try? await Task.sleep(for: Self.noticeDuration)
+                viewModel.dismissNotice(notice.number)
+            }
+    }
+
+    private static let noticeDuration: Duration = .seconds(3)
 
     private var failure: some View {
         VStack(spacing: 16) {
@@ -58,6 +96,8 @@ struct RepositoryWebView: View {
 private struct WebView: UIViewRepresentable {
     /// 불러올 주소. 값이 바뀌면 SwiftUI가 `updateUIView`를 부른다.
     let load: RepositoryWebViewModel.Load
+    /// 방문 기록에서 움직이라는 요청. 값이 바뀌면 SwiftUI가 `updateUIView`를 부른다.
+    let historyMove: RepositoryWebViewModel.HistoryMove?
     let viewModel: RepositoryWebViewModel
 
     func makeCoordinator() -> Coordinator {
@@ -67,54 +107,78 @@ private struct WebView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let webView = WKWebView()
         webView.navigationDelegate = context.coordinator
-        context.coordinator.observeProgress(of: webView)
+        context.coordinator.observe(webView)
         return webView
     }
 
     func updateUIView(_ webView: WKWebView, context: Context) {
         // 다른 이유로 다시 불려도 같은 번호를 두 번 불러오지 않는다.
-        guard context.coordinator.loadedNumber != load.number else { return }
-        context.coordinator.loadedNumber = load.number
-        webView.load(URLRequest(url: load.url))
+        if context.coordinator.loadedNumber != load.number {
+            context.coordinator.loadedNumber = load.number
+            webView.load(URLRequest(url: load.url))
+        }
+        if let historyMove, context.coordinator.movedNumber != historyMove.number {
+            context.coordinator.movedNumber = historyMove.number
+            switch historyMove.direction {
+            case .back: webView.goBack()
+            case .forward: webView.goForward()
+            }
+        }
     }
 
     final class Coordinator: NSObject, WKNavigationDelegate {
         var loadedNumber: Int?
-        private var progressObservation: NSKeyValueObservation?
+        var movedNumber: Int?
+        private var observations: [NSKeyValueObservation] = []
         private let viewModel: RepositoryWebViewModel
 
         init(viewModel: RepositoryWebViewModel) {
             self.viewModel = viewModel
         }
 
-        func observeProgress(of webView: WKWebView) {
+        /// 진행률과 방문 기록의 변화를 ViewModel에 잇는다. 웹 뷰는 이 값들을 메인 스레드에서 바꾼다.
+        func observe(_ webView: WKWebView) {
             let viewModel = viewModel
-            progressObservation = webView.observe(\.estimatedProgress, options: [.new]) { _, change in
+            let progress = webView.observe(\.estimatedProgress, options: [.new]) { _, change in
                 guard let value = change.newValue else { return }
-                // 웹 뷰는 이 값을 메인 스레드에서 바꾼다.
                 MainActor.assumeIsolated {
                     viewModel.didChangeProgress(value)
                 }
             }
+            let history: @Sendable (WKWebView, NSKeyValueObservedChange<Bool>) -> Void = { webView, _ in
+                MainActor.assumeIsolated {
+                    viewModel.didChangeHistory(canGoBack: webView.canGoBack, canGoForward: webView.canGoForward)
+                }
+            }
+            observations = [
+                progress,
+                webView.observe(\.canGoBack, options: [.new], changeHandler: history),
+                webView.observe(\.canGoForward, options: [.new], changeHandler: history),
+            ]
         }
 
         func webView(
             _ webView: WKWebView,
             decidePolicyFor navigationAction: WKNavigationAction
         ) async -> WKNavigationActionPolicy {
-            // 페이지 안의 프레임은 건드리지 않는다.
-            if let frame = navigationAction.targetFrame, !frame.isMainFrame { return .allow }
-
-            // 웹 주소가 아닌 링크(mailto 등)는 웹 뷰가 열지 못해 에러가 되므로 이동하지 않는다.
-            guard let scheme = navigationAction.request.url?.scheme?.lowercased(),
-                  scheme == "http" || scheme == "https" else { return .cancel }
-
-            // 새 창으로 여는 링크는 창을 만들지 않으면 아무 일도 없다. 같은 웹 뷰에서 연다.
-            if navigationAction.targetFrame == nil {
+            let target: WebNavigationPolicy.Target = switch navigationAction.targetFrame {
+            case nil: .newWindow
+            case let frame? where frame.isMainFrame: .mainFrame
+            default: .subframe
+            }
+            switch WebNavigationPolicy.decide(url: navigationAction.request.url, target: target) {
+            case .allow:
+                return .allow
+            case .cancel:
+                return .cancel
+            case .loadInSameView:
                 webView.load(navigationAction.request)
                 return .cancel
             }
-            return .allow
+        }
+
+        func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
+            viewModel.didCommit()
         }
 
         func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
