@@ -35,7 +35,8 @@ struct LaunchConfiguration: Equatable {
                 failPage: failPage > 0 ? failPage : nil,
                 failure: defaults.string(forKey: "stubFailure")
                     .flatMap(StubSearchScenario.Failure.init(rawValue:)) ?? base.failure,
-                delay: max(0, defaults.double(forKey: "stubDelay"))
+                delay: max(0, defaults.double(forKey: "stubDelay")),
+                totalStep: max(0, defaults.integer(forKey: "stubTotalStep"))
             )
         } else {
             stub = nil
@@ -66,5 +67,8 @@ struct StubSearchScenario: Equatable, Sendable {
     var failure = Failure.network
     /// 모든 응답 앞에 두는 지연(`-stubDelay`, 초).
     var delay: TimeInterval = 0
+    /// 페이지가 넘어갈 때마다 전체 수에 더하는 값(`-stubTotalStep`). 2페이지는 `total + totalStep`이라고 답한다.
+    /// 화면의 전체 수가 바뀌는 것으로 다음 페이지가 왔는지 알 수 있다. 돌려주는 저장소는 바뀌지 않는다.
+    var totalStep = 0
 }
 #endif

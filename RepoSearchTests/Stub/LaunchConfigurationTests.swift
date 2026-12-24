@@ -58,11 +58,12 @@ struct LaunchConfigurationTests {
             "stubFailPage": "2",
             "stubFailure": "rateLimited",
             "stubDelay": "1.5",
+            "stubTotalStep": "1",
             "initialQuery": "swift",
         ])
 
         #expect(configuration.stub == StubSearchScenario(
-            total: 12, pageSize: 5, failPage: 2, failure: .rateLimited, delay: 1.5
+            total: 12, pageSize: 5, failPage: 2, failure: .rateLimited, delay: 1.5, totalStep: 1
         ))
         #expect(configuration.initialQuery == "swift")
     }
@@ -81,9 +82,12 @@ struct LaunchConfigurationTests {
             "stubFailPage": "0",
             "stubFailure": "unknown",
             "stubDelay": "-1",
+            "stubTotalStep": "-2",
         ]).stub
 
-        #expect(scenario == StubSearchScenario(total: 0, pageSize: 1, failPage: nil, failure: .network, delay: 0))
+        #expect(scenario == StubSearchScenario(
+            total: 0, pageSize: 1, failPage: nil, failure: .network, delay: 0, totalStep: 0
+        ))
     }
 
     @Test("시작 검색어는 스텁 없이도 쓸 수 있다")
