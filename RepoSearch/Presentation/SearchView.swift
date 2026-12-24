@@ -20,7 +20,7 @@ struct SearchView: View {
         NavigationStack {
             content
                 .navigationTitle("Search")
-                // 기본 배치는 iOS 26에서 검색 바를 화면 아래에 둔다. 타이틀 아래에 고정한다(D-05).
+                // 기본 배치는 iOS 26에서 검색 바를 화면 아래에 둔다. 타이틀 아래에 고정한다(D-46).
                 .searchable(
                     text: $viewModel.query,
                     isPresented: $isSearchPresented,
@@ -68,13 +68,14 @@ struct SearchView: View {
     /// 자동완성 행의 검색 날짜가 커지는 한도. 이보다 크면 검색어가 들어갈 자리가 거의 남지 않는다.
     private static let dateMaximumTypeSize = DynamicTypeSize.accessibility1
 
-    /// `List`를 쓰지 않는다. iOS 17에서 첫 화면이 `List`이면 라지 타이틀이 접힌 채로 뜬다(D-05).
+    /// `List`를 쓰지 않는다. iOS 17에서 첫 화면이 `List`이면 라지 타이틀이 접힌 채로 뜬다(D-46).
     private var recentList: some View {
         ScrollView {
             LazyVStack(spacing: 0) {
                 HStack {
                     Text("최근 검색")
                         .font(.headline)
+                        .accessibilityAddTraits(.isHeader)
                         .lineLimit(1)
                         .minimumScaleFactor(Self.headerMinimumScale)
                     Spacer()

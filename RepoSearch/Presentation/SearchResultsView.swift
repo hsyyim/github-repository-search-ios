@@ -65,6 +65,7 @@ struct SearchResultsView: View {
                 Text("\(totalCount.formatted())개 저장소")
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
+                    .accessibilityAddTraits(.isHeader)
                     // 큰 글자 크기에서 두 줄로 넘어가지 않게 한 줄로 두고 크기에 상한을 둔다.
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)

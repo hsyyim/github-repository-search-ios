@@ -18,7 +18,7 @@ struct RepositoryWebView: View {
 
     var body: some View {
         ZStack {
-            // 실패했을 때도 웹 뷰를 없애지 않는다. 없애면 다시 시도할 때 방문 기록과 쿠키를 잃는다.
+            // 실패했을 때도 웹 뷰를 없애지 않는다. 없애면 다시 시도할 때 방문 기록을 잃는다.
             WebView(load: viewModel.load, viewModel: viewModel)
                 .ignoresSafeArea(edges: .bottom)
                 .opacity(viewModel.state == .failed ? 0 : 1)

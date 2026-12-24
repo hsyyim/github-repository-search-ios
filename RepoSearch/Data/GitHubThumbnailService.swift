@@ -9,7 +9,8 @@ import Foundation
 
 /// GitHub 아바타를 작은 크기로 내려받는다.
 struct GitHubThumbnailService: ThumbnailService {
-    /// 요청하는 이미지의 한 변(픽셀). 화면의 40pt 자리를 3배율까지 채운다.
+    /// 요청하는 이미지의 한 변(픽셀). 기본 글자 크기의 40pt 자리를 3배율까지 채운다.
+    /// 큰 글자 크기에서는 자리가 56pt까지 커져 조금 확대해 그린다(D-89).
     static let pixelSize = 120
 
     /// 요청 제한 시간(초). 응답이 2KB 안팎이라 이 안에 오지 않으면 멈춘 것으로 보고 실패시킨다.
