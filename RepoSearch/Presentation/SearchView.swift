@@ -20,13 +20,17 @@ struct SearchView: View {
         NavigationStack {
             content
                 .navigationTitle("Search")
-                // 기본 배치는 iOS 26에서 검색 바를 화면 아래에 둔다. 타이틀 아래에 고정한다(D-05).
+                // 기본 배치는 iOS 26에서 검색 바를 화면 아래에 둔다. 타이틀 아래에 고정한다(D-46).
                 .searchable(
                     text: $viewModel.query,
                     isPresented: $isSearchPresented,
                     placement: .navigationBarDrawer(displayMode: .always),
                     prompt: "저장소 검색"
                 )
+                // 저장소 이름은 사전에 없는 글자가 많다. 자동 수정이 켜져 있으면 검색 키를 누를 때
+                // "tca"가 다른 단어로 바뀌어 검색되고 그대로 저장된다. 첫 글자 대문자도 끈다.
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
                 .modifier(SearchFocus(isFocused: $isSearchFocused))
                 .onSubmit(of: .search) {
                     viewModel.submit()
@@ -56,24 +60,38 @@ struct SearchView: View {
         }
     }
 
-    /// `List`를 쓰지 않는다. iOS 17에서 첫 화면이 `List`이면 라지 타이틀이 접힌 채로 뜬다(D-05).
+    /// 머리말 줄의 글자 크기 상한. "최근 검색"과 "전체삭제"는 접근성 4단계까지 한 줄에 들어가지만,
+    /// 결과 화면의 머리말(전체 수)과 같은 값으로 맞춘다.
+    private static let headerMaximumTypeSize = SearchResultsView.headerMaximumTypeSize
+    /// 더 좁은 화면에서 상한으로도 넘칠 때 줄어드는 한도.
+    private static let headerMinimumScale = 0.8
+    /// 자동완성 행의 검색 날짜가 커지는 한도. 이보다 크면 검색어가 들어갈 자리가 거의 남지 않는다.
+    private static let dateMaximumTypeSize = DynamicTypeSize.accessibility1
+
+    /// `List`를 쓰지 않는다. iOS 17에서 첫 화면이 `List`이면 라지 타이틀이 접힌 채로 뜬다(D-46).
     private var recentList: some View {
         ScrollView {
             LazyVStack(spacing: 0) {
                 HStack {
                     Text("최근 검색")
                         .font(.headline)
+                        .accessibilityAddTraits(.isHeader)
+                        .lineLimit(1)
+                        .minimumScaleFactor(Self.headerMinimumScale)
                     Spacer()
                     Button("전체삭제") {
                         isConfirmingRemoveAll = true
                     }
                     .font(.subheadline)
+                    .lineLimit(1)
+                    .minimumScaleFactor(Self.headerMinimumScale)
                 }
+                // 머리말과 전체삭제가 한 줄에 들어가게 이 줄만 글자 크기에 상한을 둔다.
+                .dynamicTypeSize(...Self.headerMaximumTypeSize)
                 .padding(.vertical, 12)
 
                 ForEach(viewModel.recentSearches.items, id: \.keyword.text) { search in
                     row(search, title: Text(search.keyword.text), removable: true)
-                    Divider()
                 }
             }
             .padding(.horizontal)
@@ -90,7 +108,6 @@ struct SearchView: View {
                         title: Text(highlightedTitle(of: search)),
                         date: SearchDateText.text(for: search.searchedAt)
                     )
-                    Divider()
                 }
             }
             .padding(.horizontal)
@@ -120,8 +137,14 @@ struct SearchView: View {
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                             .monospacedDigit()
+                            // 날짜가 줄바꿈되거나 검색어 자리를 밀어내지 않게 한 줄로 두고 크기에 상한을 둔다.
+                            .lineLimit(1)
+                            .fixedSize()
+                            .dynamicTypeSize(...Self.dateMaximumTypeSize)
                     }
                 }
+                // 행 사이에 구분선이 없으므로 큰 글자 크기에서 글자가 붙지 않게 위아래를 띄운다.
+                .padding(.vertical, 4)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }

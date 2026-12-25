@@ -11,7 +11,7 @@
   - 로직 없는 UseCase를 만들지 않는다. ViewModel이 Domain 프로토콜에 직접 의존한다.
   - 매핑은 DTO → Domain 한 번뿐이다. View는 Domain 엔티티를 그대로 쓴다.
 - 이름 규칙: 저장은 `Store`, API 호출은 `Service`. `Repository`는 도메인 모델(GitHub 저장소)에만 쓴다.
-- 기본 액터 격리 설정을 쓰지 않는다. `@MainActor`는 ViewModel과 View에만 명시한다.
+- 기본 액터 격리 설정을 쓰지 않는다. `@MainActor`는 Presentation 계층에만 명시한다.
 - 새 Swift 파일에는 Xcode 템플릿 형식의 헤더 주석을 넣고 작성자는 `Hans Yim`으로 통일한다.
 - 구현 순서: 검색 화면 → 검색 결과 화면 → 추가 기능(필수 완료 후).
 
@@ -47,7 +47,7 @@
 - iOS 17 실행은 로컬 iOS 17.5 시뮬레이터의 전체 테스트로 확인한다.
 - 단위와 통합 테스트는 Swift Testing, UI 테스트는 XCTest로 쓴다.
 - 명령어(저장소 루트에서 실행):
-  - 전체 테스트(iOS 26.5): `xcodebuild test -project RepoSearch.xcodeproj -scheme RepoSearch -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' CODE_SIGNING_ALLOWED=NO`
+  - 전체 테스트(iOS 26.5): `xcodebuild test -project RepoSearch.xcodeproj -scheme RepoSearch -destination 'platform=iOS Simulator,name=iPhone 17,OS=26.5' CODE_SIGNING_ALLOWED=NO -parallel-testing-enabled NO`
   - 단위와 통합만: 위 명령에 `-only-testing:RepoSearchTests` 추가
   - CI와 같은 빌드 확인: `xcodebuild build-for-testing -project RepoSearch.xcodeproj -scheme RepoSearch -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO`
-  - 전체 테스트(iOS 17.5): `xcodebuild test -project RepoSearch.xcodeproj -scheme RepoSearch -destination 'platform=iOS Simulator,name=iPhone 15,OS=17.5' CODE_SIGNING_ALLOWED=NO`
+  - 전체 테스트(iOS 17.5): `xcodebuild test -project RepoSearch.xcodeproj -scheme RepoSearch -destination 'platform=iOS Simulator,name=iPhone 15,OS=17.5' CODE_SIGNING_ALLOWED=NO -parallel-testing-enabled NO`

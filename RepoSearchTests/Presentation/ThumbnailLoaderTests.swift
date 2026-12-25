@@ -9,7 +9,8 @@ import Testing
 import UIKit
 @testable import RepoSearch
 
-@Suite("썸네일 로더")
+// 요청을 기다리는 도우미에는 제한 시간이 없다. 회귀가 나면 멈추지 않고 실패하게 한다.
+@Suite("썸네일 로더", .timeLimit(.minutes(1)))
 @MainActor
 struct ThumbnailLoaderTests {
     private let service = ControlledThumbnailService()

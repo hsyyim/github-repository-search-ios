@@ -28,6 +28,7 @@ struct LaunchConfigurationTests {
 
         #expect(configuration.stub == nil)
         #expect(configuration.initialQuery == nil)
+        #expect(configuration.initialText == nil)
         #expect(configuration.resetsState == false)
     }
 
@@ -96,5 +97,13 @@ struct LaunchConfigurationTests {
 
         #expect(configuration.stub == nil)
         #expect(configuration.initialQuery == "swift")
+    }
+
+    @Test("시작 글자는 시작 검색어와 따로 읽는다")
+    func initialText() {
+        let configuration = configuration(["initialText": "sw"])
+
+        #expect(configuration.initialText == "sw")
+        #expect(configuration.initialQuery == nil)
     }
 }

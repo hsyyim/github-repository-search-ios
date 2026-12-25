@@ -35,7 +35,8 @@ private final class FakeRecentSearchStore: RecentSearchStore {
 }
 
 @MainActor
-@Suite("검색 화면 ViewModel")
+// 요청을 기다리는 도우미에는 제한 시간이 없다. 회귀가 나면 멈추지 않고 실패하게 한다.
+@Suite("검색 화면 ViewModel", .timeLimit(.minutes(1)))
 struct SearchViewModelTests {
     private let store = FakeRecentSearchStore()
     private let service = ControlledSearchService(immediate: .success(.sample(count: 1)))

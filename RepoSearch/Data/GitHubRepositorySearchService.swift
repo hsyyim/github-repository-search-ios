@@ -13,6 +13,10 @@ struct GitHubRepositorySearchService: RepositorySearchService {
     /// 한 페이지의 항목 수. API 기본값과 같지만 기본값이 바뀌어도 페이지 계산이 어긋나지 않게 명시한다.
     static let perPage = 30
 
+    /// 요청 제한 시간(초). 기본값(60초)을 두면 응답 없이 멈춘 요청이 그동안 로딩으로만 보인다.
+    /// 이 시간 안에 오지 않으면 네트워크 에러로 끝내 사용자가 다시 시도할 수 있게 한다.
+    static let timeout: TimeInterval = 15
+
     private static let endpoint = "https://api.github.com/search/repositories"
 
     private static let logger = Logger(
@@ -81,7 +85,7 @@ struct GitHubRepositorySearchService: RepositorySearchService {
         guard let url = components.url else {
             throw RepositorySearchError.invalidResponse
         }
-        var request = URLRequest(url: url)
+        var request = URLRequest(url: url, timeoutInterval: timeout)
         request.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
         request.setValue("2022-11-28", forHTTPHeaderField: "X-GitHub-Api-Version")
         return request

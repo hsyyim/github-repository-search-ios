@@ -90,6 +90,16 @@ struct GitHubRepositorySearchServiceTests {
         #expect(request.value(forHTTPHeaderField: "Authorization") == nil)
     }
 
+    @Test("제한 시간을 15초로 둔다. 다음 페이지 요청도 같다", arguments: [1, 2])
+    func setsTimeout(page: Int) async throws {
+        stub(status: 200, json: twoItemsJSON)
+
+        _ = try await makeService().search(try keyword("swift"), page: page)
+
+        let request = try #require(StubURLProtocol.requests(host: Self.host).first)
+        #expect(request.timeoutInterval == 15)
+    }
+
     @Test("검색어의 공백, 한글, 기호를 인코딩한다", arguments: [
         ("swift ui", "swift%20ui"),
         ("c++", "c%2B%2B"),

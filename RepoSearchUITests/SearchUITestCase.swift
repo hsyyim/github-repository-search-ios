@@ -19,16 +19,27 @@ class SearchUITestCase: XCTestCase {
     /// 화면이 바뀌기를 기다리는 시간. 스텁은 지연이 없으면 바로 답한다.
     let timeout: TimeInterval = 5
 
+    /// 앱을 띄운 뒤 첫 화면이 준비되기를 기다리는 시간.
+    ///
+    /// 복제 시뮬레이터에서 처음 도는 UI 테스트는 앱이 뜨는 데 오래 걸려서, 화면 전환용 시간으로는 모자랐다
+    /// (iOS 26.5 전체 실행에서 두 번 실패).
+    let launchTimeout: TimeInterval = 30
+
     nonisolated override func setUpWithError() throws {
         continueAfterFailure = false
     }
 
     // MARK: 실행
 
-    /// 스텁으로 앱을 띄운다. `reset`이 참이면 저장된 최근 검색어를 지우고 시작한다.
+    /// 스텁으로 앱을 띄우고 첫 화면(검색 바)이 준비될 때까지 기다린다.
+    /// `reset`이 참이면 저장된 최근 검색어를 지우고 시작한다.
     func launch(reset: Bool = true, stub arguments: [String] = []) {
         app.launchArguments = ["-stubSearch", "YES"] + arguments + (reset ? ["-resetState", "YES"] : [])
         app.launch()
+        XCTAssertTrue(
+            searchField.waitForExistence(timeout: launchTimeout),
+            "앱을 띄운 뒤 \(Int(launchTimeout))초 안에 검색 바가 나타나지 않았다"
+        )
     }
 
     // MARK: 검색 바
@@ -45,14 +56,28 @@ class SearchUITestCase: XCTestCase {
 
     /// 검색 바에 입력만 한다. 제출하지 않는다.
     func type(_ text: String) {
-        XCTAssertTrue(searchField.waitForExistence(timeout: timeout))
-        searchField.tap()
+        focusSearchField()
         app.typeText(text)
+    }
+
+    /// 검색 바를 눌러 포커스를 주고, 포커스가 잡힐 때까지 기다린다.
+    ///
+    /// 누른 직후에 바로 입력하면 포커스가 잡히기 전이라 입력이 실패하는 일이 있었다
+    /// (iOS 26.5 전체 실행에서 한 번). 잡히지 않으면 다시 누른다.
+    func focusSearchField() {
+        XCTAssertTrue(searchField.waitForExistence(timeout: timeout))
+        let focused = NSPredicate(format: "hasKeyboardFocus == true")
+        for _ in 0..<3 {
+            searchField.tap()
+            let expectation = XCTNSPredicateExpectation(predicate: focused, object: searchField)
+            if XCTWaiter().wait(for: [expectation], timeout: timeout) == .completed { return }
+        }
+        XCTFail("검색 바가 포커스를 받지 못했다")
     }
 
     /// 검색 바의 글자를 지운다. 지울 글자 수만큼 삭제 키를 보낸다.
     func clearSearchField(count: Int) {
-        searchField.tap()
+        focusSearchField()
         app.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: count))
     }
 
